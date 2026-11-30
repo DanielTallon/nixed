@@ -205,9 +205,6 @@ show_when_idle = true
 type = "audio_visualizer"
 width = 300
 
-[widget.battery]
-enabled = false
-
 [widget.bluetooth]
 enabled = false
 

@@ -238,6 +238,19 @@ in
         # with a plain assignment.
         hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.production;
 
+        # --- Building from source without running out of memory ---
+        # The patched niri (modules/desktop/niri.nix) is in no binary cache,
+        # so this machine compiles it. Nix's defaults run one build per CPU
+        # thread, each using every thread, and a big Rust build next to
+        # others filled RAM until oomd killed the terminal running the
+        # rebuild. Fewer builds at once, and the daemon is throttled (made to
+        # swap to zram) at 75% of RAM instead of starving the desktop.
+        nix.settings.max-jobs = 2;
+        nix.settings.cores = 4;
+        systemd.services.nix-daemon.serviceConfig.MemoryHigh = "75%";
+        # More zram than the shared 25% (modules/system/zram.nix) for compiles.
+        zramSwap.memoryPercent = lib.mkForce 50;
+
         # Kernel: same as the desktop. The main entry uses kernel.nix's
         # default kernelProvider, with the LTS specialisation as a fallback.
       })
