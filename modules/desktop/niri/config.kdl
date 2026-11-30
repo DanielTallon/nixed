@@ -207,6 +207,12 @@ binds {
     Shift+XF86AudioLowerVolume { spawn "app-volume" "down"; }
     Shift+XF86AudioMute        { spawn "app-volume" "mute"; }
 
+    // Typing beeps and window sounds on/off (cyber-sounds, see cyber-sounds.nix)
+    Mod+Alt+5 hotkey-overlay-title="Toggle desktop sounds" { spawn "cyber-sounds" "toggle"; }
+    // Numpad 5: KP_5 with Num Lock on, KP_Begin with it off
+    Mod+Alt+KP_5 { spawn "cyber-sounds" "toggle"; }
+    Mod+Alt+KP_Begin { spawn "cyber-sounds" "toggle"; }
+
     // Windows
     Mod+Q repeat=false { close-window; }
     Alt+F4 repeat=false { close-window; }

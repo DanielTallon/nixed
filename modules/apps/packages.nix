@@ -68,13 +68,11 @@
       pkgs-stable.inetutils #Watch Star Wars with telnet towel.blinkenlights.nl
       pass
       pdfarranger
-      py7zr
-
       plasmusic-toolbar
-
+      py7zr
       tealdeer
       tree
-      usbimager #Used for flashing new ISOs on a USB
+#       usbimager #Used for flashing new ISOs on a USB
       usbutils
       wget
       xsettingsd
@@ -94,6 +92,7 @@
 
       # --- Utilities ---
       dysk
+      gnome-disk-utility
       keepassxc
       pv
       upscaler

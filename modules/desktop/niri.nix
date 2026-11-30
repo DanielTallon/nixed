@@ -43,6 +43,11 @@ in
     # drops every keybind in config.kdl.
     # TODO: once nixpkgs ships a niri release newer than 26.04, drop this and
     # put `fullscreen-backdrop-color "transparent"` in config.kdl's layout.
+    #
+    # The second patch is local: it keeps a closing window's animation fixed
+    # on screen instead of letting it scroll away when the view moves to the
+    # next window (see the note at the top of the patch). If a niri update
+    # fails to apply it, remove that line.
     programs.niri.package = pkgs.niri.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [
         (pkgs.fetchpatch {
@@ -51,6 +56,7 @@ in
           excludes = [ "docs/*" ];
           hash = "sha256-ostQeHGUwrustnccwC6xvIVyTpMK85yHNmvkMOA9ago=";
         })
+        ./niri/close-animation-stays-on-screen.patch
       ];
       postPatch = (old.postPatch or "") + ''
         substituteInPlace niri-config/src/layout.rs --replace-fail \

@@ -1,0 +1,68 @@
+Keep a closing window's animation fixed on screen.
+
+niri stores closing windows in workspace coordinates, so when focus moves to
+the next window and the view scrolls, the close animation scrolls away with
+it, often off-screen before it finishes. This keeps the closing window where
+it was on screen; the layout still reflows and scrolls underneath it.
+
+Written against niri 26.04 (src/layout/scrolling.rs). Used by ../niri.nix.
+
+--- a/src/layout/scrolling.rs
++++ b/src/layout/scrolling.rs
+@@ -1451,7 +1451,7 @@
+         window: &W::Id,
+         blocker: TransactionBlocker,
+     ) {
+-        let (tile, mut tile_pos) = self
++        let (tile, tile_pos) = self
+             .tiles_with_render_positions_mut(false)
+             .find(|(tile, _)| tile.window().id() == window)
+             .unwrap();
+@@ -1475,33 +1475,15 @@
+             .unwrap();
+ 
+         let col = &self.columns[col_idx];
+-        let removing_last = col.tiles.len() == 1;
+ 
+         // Skip closing animation for invisible tiles in a tabbed column.
+         if col.display_mode == ColumnDisplay::Tabbed && tile_idx != col.active_tile_idx {
+             return;
+         }
+ 
+-        tile_pos.x += self.view_pos();
+-
+-        if col_idx < self.active_column_idx {
+-            let offset = if removing_last {
+-                self.column_x(col_idx + 1) - self.column_x(col_idx)
+-            } else {
+-                self.data[col_idx].width
+-                    - col
+-                        .data
+-                        .iter()
+-                        .enumerate()
+-                        .filter_map(|(idx, data)| {
+-                            (idx != tile_idx).then_some(NotNan::new(data.size.w).unwrap())
+-                        })
+-                        .max()
+-                        .map(NotNan::into_inner)
+-                        .unwrap()
+-            };
+-            tile_pos.x -= offset;
+-        }
++        // tile_pos is relative to the view. Keep it that way so the close
++        // animation stays put on screen while the view scrolls to the next
++        // window, instead of being carried off with the workspace.
+ 
+         self.start_close_animation_for_tile(renderer, snapshot, tile_size, tile_pos, blocker);
+     }
+@@ -2908,7 +2890,9 @@
+         let scale = Scale::from(self.scale);
+ 
+         // Draw the closing windows on top of the other windows.
+-        let view_rect = Rectangle::new(Point::from((self.view_pos(), 0.)), self.view_size);
++        // Closing windows are kept in screen space (see
++        // start_close_animation_for_window), so they ignore the view position.
++        let view_rect = Rectangle::new(Point::from((0., 0.)), self.view_size);
+         for closing in self.closing_windows.iter().rev() {
+             let elem = closing.render(ctx.as_gles(), view_rect, scale);
+             push(elem.into());
