@@ -42,6 +42,10 @@ output "DP-1" {
     scale 1.35
     position x=1920 y=13
     focus-at-startup
+    // VRR (FreeSync/G-Sync) only while a window with the
+    // variable-refresh-rate rule (games, see below) is on screen. Always-on
+    // VRR can flicker the desktop at low frame rates.
+    variable-refresh-rate on-demand=true
 }
 
 layout {
@@ -132,6 +136,13 @@ window-rule {
     match app-id="^at\\.yrlf\\.wl_mirror$" title="^display-mode-mirror$"
     open-focused false
     geometry-corner-radius 0
+}
+// Games turn on VRR for the ultrawide (output "DP-1", on-demand). Proton/Steam
+// games are steam_app_<id>; add native games' app-ids here as needed.
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="^gamescope$"
+    variable-refresh-rate true
 }
 // Fade windows that aren't the active one on their monitor, so the focused
 // window stands out. is-active (not is-focused) keeps a video on the other

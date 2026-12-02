@@ -193,6 +193,7 @@ in
       ../hosts/desktop/locale.nix # timezone/language/keyboard, from the nixed installer
       config.flake.modules.nixos.niri # Niri + Noctalia, the default session; Plasma stays a choice at login (modules/desktop/niri.nix)
       config.flake.modules.nixos.cyber-sounds # Cyberpunk key clicks and window sounds in Niri (modules/desktop/cyber-sounds.nix)
+      config.flake.modules.nixos.updateNotifier # Notification + Upgrade button for new NixOS releases (modules/desktop/update-notifier.nix)
 
       {
         system.stateVersion = "25.11";
