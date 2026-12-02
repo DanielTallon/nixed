@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
 # Synthesizes the starship-console key beeps for bucklespring (cyber-keys in
-# ../cyber-sounds.nix). Run at build time; nothing here is a recording.
-# Usage: console-keys.sh OUTDIR   (needs sox on PATH)
+# ../cyber-sounds.nix). Run at build time, once per pitch; nothing here is a
+# recording.
+# Usage: console-keys.sh OUTDIR SEMITONES   (needs sox on PATH)
+#   SEMITONES moves every sound up or down from the notes written below:
+#   0 = as written, -12 = an octave lower. `cyber-sounds pitch` picks which
+#   of the built sets is used.
 #
 # Writes one file per key, named <hex scancode>-1.wav (-1 = key down; there
 # are no -0 key-up files, so releases are silent). Each key gets one of six
 # notes, a D major pentatonic from D6 to D7, so typing plays a shifting run
 # of tones; the same key always plays the same note. Enter is a rising
 # two-note confirm, Backspace a falling one, Space a single lower note.
+# The six notes are made once and each key's file links to its note.
 set -euo pipefail
 out=$1
+shift_semitones=$2
 mkdir -p "$out"
 tmp=$(mktemp -d)
 
 notes=(1175 1319 1480 1760 1976 2349) # Hz: D6 E6 F#6 A6 B6 D7
-
-# Moves every sound (keys, Enter, Backspace, Space) up or down this many
-# semitones. 0 = the notes as written above; -5 puts them a fourth lower.
-shift_semitones=-5
 
 # Pure sine blip: 2 ms fade in, 35 ms fade out.
 tone() { # frequency seconds outfile
@@ -32,9 +34,13 @@ two_notes() { # first second outfile
   sox "$tmp/1.wav" "$tmp/2.wav" "$3"
 }
 
-for code in $(seq 1 127); do
-  tone "${notes[$(( (code * 7) % 6 ))]}" 0.055 "$out/$(printf '%02x' "$code")-1.wav"
+for i in "${!notes[@]}"; do
+  tone "${notes[$i]}" 0.055 "$out/note$i.wav"
 done
+for code in $(seq 1 127); do
+  ln -s "note$(( (code * 7) % 6 )).wav" "$out/$(printf '%02x' "$code")-1.wav"
+done
+rm "$out/1c-1.wav" "$out/0e-1.wav" "$out/39-1.wav"
 two_notes 1760 2349 "$out/1c-1.wav" # Enter: A6 up to D7
 two_notes 1480 1175 "$out/0e-1.wav" # Backspace: F#6 down to D6
 tone 880 0.07 "$out/39-1.wav"        # Space: A5

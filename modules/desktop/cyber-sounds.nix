@@ -49,6 +49,14 @@ let
   windowVolume = "0.5";
   keyGain = "40";
 
+  # Key beep pitch, in semitones from the notes in console-keys.sh. A set is
+  # built for every step in this range; `cyber-sounds pitch up|down|reset|N`
+  # picks one (saved in ~/.local/state/cyber-sounds/pitch). reset goes back
+  # to the default.
+  pitchMin = -17;
+  pitchMax = 5;
+  pitchDefault = -9;
+
   # Focused windows whose app_id starts with one of these count as games, as
   # do Wine/Proton windows whose app_id ends in .exe. Proton games under
   # Steam are steam_app_<id>; native games vary, so add theirs here.
@@ -58,9 +66,12 @@ in
   flake.modules.nixos.cyber-sounds = { lib, pkgs, username, ... }:
   let
     # Starship-console beeps, synthesized with sox at build time
-    # (cyber-sounds/console-keys.sh). Change notes or tone there.
+    # (cyber-sounds/console-keys.sh), one folder per pitch: $out/-9 etc.
+    # Change notes or tone in that script.
     keySounds = pkgs.runCommand "cyber-key-sounds" { nativeBuildInputs = [ pkgs.sox ]; } ''
-      bash ${./cyber-sounds/console-keys.sh} $out
+      for pitch in $(seq ${toString pitchMin} ${toString pitchMax}); do
+        bash ${./cyber-sounds/console-keys.sh} "$out/$pitch" "$pitch"
+      done
     '';
   in {
     systemd.services.cyber-keys = {
@@ -72,12 +83,18 @@ in
         ExecStart = pkgs.writeShellScript "cyber-keys" ''
           # Plays through your PipeWire session, like any app you run.
           export XDG_RUNTIME_DIR=/run/user/$(id -u)
+          # Pitch chosen with `cyber-sounds pitch`; anything that isn't a
+          # built set falls back to the default.
+          pitch=$(cat "$HOME/.local/state/cyber-sounds/pitch" 2>/dev/null || true)
+          if [[ ! $pitch =~ ^-?[0-9]+$ || ! -d ${keySounds}/$pitch ]]; then
+            pitch=${toString pitchDefault}
+          fi
           # Short options: buckle's --help shows long names that don't all
           # work (--audi-path is really --audio-path; --stereo-width is
           # rejected). -f fallback sound, -g gain, -s 0 no stereo panning,
           # -p sound folder.
           exec ${lib.getExe' pkgs.bucklespring-libinput "buckle"} \
-            -f -g ${keyGain} -s 0 -p ${keySounds}
+            -f -g ${keyGain} -s 0 -p ${keySounds}/$pitch
         '';
         Restart = "on-failure";
         RestartSec = 2;
@@ -96,17 +113,25 @@ in
         if (action.id == "org.freedesktop.systemd1.manage-units" &&
             action.lookup("unit") == "${keysUnit}" &&
             subject.user == "${username}" &&
-            (action.lookup("verb") == "start" || action.lookup("verb") == "stop")) {
+            (action.lookup("verb") == "start" || action.lookup("verb") == "stop" ||
+             action.lookup("verb") == "try-restart")) {
           return polkit.Result.YES;
         }
       });
     '';
 
-    # `cyber-sounds on|off|toggle|status` (no argument toggles)
+    # `cyber-sounds on|off|toggle|status|pitch` (no argument toggles)
     environment.systemPackages = [
       (pkgs.writeShellApplication {
         name = "cyber-sounds";
-        runtimeInputs = with pkgs; [ systemd coreutils libnotify ];
+        runtimeInputs = with pkgs; [ systemd coreutils libnotify pipewire ];
+        runtimeEnv = {
+          KEY_SOUNDS = keySounds;
+          KEY_VOLUME = toString (lib.toInt keyGain / 100.0);
+          PITCH_MIN = toString pitchMin;
+          PITCH_MAX = toString pitchMax;
+          PITCH_DEFAULT = toString pitchDefault;
+        };
         text = builtins.readFile ../../scripts/cyber-sounds.sh;
       })
     ];

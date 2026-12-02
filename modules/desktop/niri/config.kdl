@@ -223,6 +223,11 @@ binds {
     // Numpad 5: KP_5 with Num Lock on, KP_Begin with it off
     Mod+Alt+KP_5 { spawn "cyber-sounds" "toggle"; }
     Mod+Alt+KP_Begin { spawn "cyber-sounds" "toggle"; }
+    // Typing beep pitch up/down a semitone (plays a sample at the new pitch)
+    Mod+Alt+Equal hotkey-overlay-title="Typing beeps higher" { spawn "cyber-sounds" "pitch" "up"; }
+    Mod+Alt+Minus hotkey-overlay-title="Typing beeps lower" { spawn "cyber-sounds" "pitch" "down"; }
+    Mod+Alt+KP_Add { spawn "cyber-sounds" "pitch" "up"; }
+    Mod+Alt+KP_Subtract { spawn "cyber-sounds" "pitch" "down"; }
 
     // Windows
     Mod+Q repeat=false { close-window; }
