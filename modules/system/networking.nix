@@ -1,29 +1,20 @@
 # /.dotfiles/modules/system/networking.nix
 # NetworkManager, Avahi, encrypted DNS and LocalSend.
 {
-  flake.modules.nixos.networking = { config, options, pkgs, lib, username, ... }: {
+  flake.modules.nixos.networking = { config, pkgs, lib, username, ... }: {
     networking.networkmanager.enable = true;
     users.users.${username}.extraGroups = [ "networkmanager" ];
 
     # Lets devices on local network find each other and their services without DNS server.
-    # Unstable moved publishing to the freeform `settings`; 26.05 still has `publish`.
-    # Drop the else branch once nixpkgs-stable has `settings` too.
     services.avahi = {
       enable = true;
       nssmdns4 = true;
-    } // (if options.services.avahi ? settings then {
       settings.publish = {
         disable-publishing = false;
         publish-workstation = true;
         publish-hinfo = true;
       };
-    } else {
-      publish = {
-        enable = true;
-        workstation = true;
-        hinfo = true;
-      };
-    });
+    };
 
     # --- DNS ---
     # Use Cloudflare/Google for every lookup instead of whatever DNS the
@@ -72,20 +63,34 @@
     };
 
     # FIX: localsend 1.18.0 won't start ("libz.so.1: cannot open shared object
-    # file") because the main binary is built without zlib on its library path.
-    # This applies the fix from NixOS/nixpkgs#585411 (issue #585072); it turns
-    # itself off once nixpkgs sets runtimeDependencies itself.
-    # TODO: delete this overlay after nixpkgs#585411 lands.
+    # file") because the main binary needs zlib but doesn't have it on its
+    # library path. nixpkgs#585411 added `runtimeDependencies = [ zlib ]`, but
+    # the Dart fixup hook writes that path into the wrapper with literal "
+    # characters around it (LD_LIBRARY_PATH='"/nix/store/...-zlib/lib"'),
+    # so the loader still can't find it. This wraps the cached package once
+    # more with a correct zlib path, so nothing has to be compiled locally.
+    # TODO: delete this overlay once `localsend_app` starts without it, i.e.
+    # once build-dart-application/hooks/dart-fixup-hook.sh stops quoting
+    # APPLICATION_LD_LIBRARY_PATH.
     nixpkgs.overlays = [
       (_final: prev: {
-        # 1.18.0+ only: 26.05's localsend 1.17.0 starts fine and is in
-        # cache.nixos.org; overriding it would mean compiling it locally.
+        # 1.18.0+ only: 26.05's localsend 1.17.0 starts fine.
         localsend =
-          if prev.lib.versionAtLeast prev.localsend.version "1.18.0"
-            && (prev.localsend.runtimeDependencies or [ ]) == [ ] then
-            prev.localsend.overrideAttrs (_old: {
-              runtimeDependencies = [ (prev.lib.getLib prev.zlib) ];
-            })
+          if prev.stdenv.hostPlatform.isLinux
+            && prev.lib.versionAtLeast prev.localsend.version "1.18.0" then
+            prev.symlinkJoin {
+              inherit (prev.localsend) name pname version meta passthru;
+              paths = [ prev.localsend ];
+              nativeBuildInputs = [ prev.makeWrapper ];
+              # Reuse the zlib localsend was built against (prev.zlib is a
+              # different store path here and would be compiled locally).
+              postBuild = ''
+                wrapProgram $out/bin/localsend_app \
+                  --prefix LD_LIBRARY_PATH : ${prev.lib.makeLibraryPath (
+                    prev.localsend.runtimeDependencies or [ (prev.lib.getLib prev.zlib) ]
+                  )}
+              '';
+            }
           else
             prev.localsend;
       })

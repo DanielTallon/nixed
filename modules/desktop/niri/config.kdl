@@ -144,17 +144,6 @@ window-rule {
     match app-id="^gamescope$"
     variable-refresh-rate true
 }
-// Fade windows that aren't the active one on their monitor, so the focused
-// window stands out. is-active (not is-focused) keeps a video on the other
-// monitor solid while you work on this one. It comes after the per-app
-// opacity rules so unfocused Konsole/Discord fade too; Mod+Shift+O
-// (toggle-window-rule-opacity) still makes a window fully solid. The
-// projector mirror never takes focus, so it's left out or it would stay faded.
-window-rule {
-    match is-active=false
-    exclude app-id="^at\\.yrlf\\.wl_mirror$"
-    opacity 0.85
-}
 
 // Blur behind Noctalia's bar, dock and panels (they're 50-90% opaque).
 // The desktop audio visualizer is left out, or it would get a blurred box.

@@ -43,6 +43,12 @@
     # --- Personal packages (Boot Gardener, LGL-Papercutter, Kenku-FM, Flow Desktop & wallpaperpicker) ---
     nix-packages.url = "github:DanielTallon/nix-packages";
 
+    # --- Amethyst Mod Manager (native Linux mod manager, replacing Vortex) ---
+    amethyst-mod-manager = {
+      url = "github:ChrisDKN/Amethyst-Mod-Manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     #--- Proton-CachyOS ---
     nix-proton-cachyos = {
       url = "github:kimjongbing/nix-proton-cachyos";
@@ -63,7 +69,7 @@
     };
 
     # --- Stable (pinned packages, e.g. kenku-fm) ---
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # --- Unstable (primary) ---
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

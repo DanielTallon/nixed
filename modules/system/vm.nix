@@ -3,16 +3,15 @@
 # directly, no libvirt), with UEFI firmware where VM Curator can find it and
 # optional single-GPU passthrough (custom.vm.gpuPassthrough, off by default).
 {
-  flake.modules.nixos.vm = { config, lib, pkgs, pkgs-unstable, username, ... }:
+  flake.modules.nixos.vm = { config, lib, pkgs, username, ... }:
     let
       cfg = config.custom.vm;
 
-      # In nixpkgs-unstable, not in 26.05, so the stable host takes it from pkgs-unstable.
       # Patched so --install boots the disk first and the ISO only as a
       # fallback: the installer's reboot happens inside the same QEMU process,
       # and upstream's `-boot d` sent every finished install straight back
       # into the installer.
-      vm-curator = (pkgs.vm-curator or pkgs-unstable.vm-curator).overrideAttrs (old: {
+      vm-curator = pkgs.vm-curator.overrideAttrs (old: {
         patches = (old.patches or [ ]) ++ [ installBootDiskFirstPatch ];
       });
 

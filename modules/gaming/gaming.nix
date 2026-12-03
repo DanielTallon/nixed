@@ -2,7 +2,7 @@
 # Everything game-related that isn't Steam: Gamescope, GameMode, launchers,
 # Wine tools, overlays and controller fixes.
 {
-  flake.modules.nixos.gaming = { pkgs, pkgs-stable, username, ... }:
+  flake.modules.nixos.gaming = { pkgs, pkgs-stable, username, inputs, config, lib, ... }:
   let
     # Plasma makes Qt Quick apps use the Breeze style, which needs Kirigami.
     # lsfg-vk-ui's launcher only lists its own Qt modules, so it fails with
@@ -64,6 +64,15 @@
       wine
       pkgs-stable.bottles
       pkgs-stable.tetris
+    ]
+    # Amethyst Mod Manager: native Linux mod manager (MO2-style), from its own
+    # flake. It has no binary cache, so it builds from source (with libloot),
+    # which is why the installer's first build leaves it out.
+    # Staging lives in ~/Games/Amethyst/<game>. Deploy with Symlink, then
+    # launch games from Steam as usual so their Proton (e.g. Wineland) applies.
+    # Update with: nix flake update amethyst-mod-manager
+    ++ lib.optionals (!config.custom.firstBoot) [
+      inputs.amethyst-mod-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 }

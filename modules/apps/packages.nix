@@ -102,6 +102,7 @@
       # boot-gardener and wallpaperpicker sit with the features that use them.
       # flow-desktop is with the slow-to-build packages below.
       nix-packages.kenku-fm
+      nix-packages.jopdf # PDF editor/converter (unfree, from upstream's .deb)
       nix-packages.lgl-papercutter
       nix-packages.nti   # try programs without a rebuild: `nti` (list in ~/.config/nti/packages.nix)
 
