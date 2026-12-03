@@ -28,24 +28,6 @@
           '';
         });
       })
-
-      # FIX: rustdesk-flutter 1.5.0 fails with "The system library `libsodium`
-      # required by crate `libsodium-sys` was not found". nixpkgs 44cddf92c4
-      # ("rustPlatform.cargoSetupHook: Force system libs", 2026-10-12) sets
-      # SODIUM_USE_PKG_CONFIG=1 for every Rust build, but the package doesn't
-      # list libsodium. Drop this once nixpkgs adds it to buildInputs.
-      # Only 1.5.0+ (unstable) needs it: on 26.05, rustdesk 1.4.5 builds fine
-      # and is in cache.nixos.org, and overriding it anyway turns that download
-      # into a 20+ minute local compile.
-      (_final: prev: {
-        rustdesk-flutter =
-          if lib.versionAtLeast prev.rustdesk-flutter.version "1.5.0" then
-            prev.rustdesk-flutter.overrideAttrs (old: {
-              buildInputs = old.buildInputs ++ [ prev.libsodium ];
-            })
-          else
-            prev.rustdesk-flutter;
-      })
     ];
 
     environment.systemPackages = with pkgs; [
@@ -118,7 +100,7 @@
     # (see firstBoot in modules/hosts.nix).
     ++ lib.optionals (!config.custom.firstBoot) [
       nix-packages.flow-desktop # registers the flow:// link handler too
-      rustdesk-flutter          # Remote IT; only compiles on unstable (1.5.0 overlay above)
+      rustdesk-flutter          # Remote IT
     ];
 
     # --- AppImage support ---
