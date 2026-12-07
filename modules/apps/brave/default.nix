@@ -3,18 +3,15 @@
 # leftover extras switched off by policy, and a cyberpunk look: an animated new
 # tab page (./newtab) plus matching colors (./theme).
 #
-# nixpkgs dropped Brave in November 2026, so Brave Origin comes from
-# github:DanielTallon/nix-packages, where a scheduled GitHub Action keeps it
-# current. Its profile is ~/.config/BraveSoftware/Brave-Origin, separate from
-# the old Brave-Browser one.
+# Brave Origin comes from nixpkgs. (nixpkgs dropped Brave from 2026-11-03 to
+# 11-07, and it came from github:DanielTallon/nix-packages until 2026-12.)
+# Its profile is ~/.config/BraveSoftware/Brave-Origin, separate from the old
+# Brave-Browser one.
 {
-  flake.modules.nixos.brave = { pkgs, inputs, ... }:
-  let
-    brave-origin = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.brave-origin;
-  in
+  flake.modules.nixos.brave = { pkgs, ... }:
   {
     environment.systemPackages = [
-      (brave-origin.override {
+      (pkgs.brave-origin.override {
         commandLineArgs = builtins.concatStringsSep " " [
           # Keep the key that encrypts cookies and logins in KWallet in every
           # session. Left alone, Brave picks the keyring from the desktop name:

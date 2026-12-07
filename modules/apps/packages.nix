@@ -4,7 +4,7 @@
 {
   # NOTE:`pkgs-unstable` is the nixos-unstable channel on both hosts. On the
   # unstable branch, it's the same nixpkgs as the base `pkgs`, so it changes nothing
-  # there. On nixos-stable (base `pkgs` = 26.05) it's the real opt-in:
+  # there. On nixos-stable (base `pkgs` = 26.11) it's the real opt-in:
   # `pkgs-unstable.somePackage` for the occasional package you want off unstable.
 
   flake.modules.nixos.packages = { config, lib, pkgs, pkgs-stable, pkgs-unstable, inputs, ... }:
@@ -16,9 +16,7 @@
   {
     nixpkgs.overlays = [
       # FIX: Upscaler fails with "vkQueueSubmit failed -4" (NVRM Xid 109, CTX
-      # SWITCH TIMEOUT) on the RTX 4070 SUPER. upscayl-bin's auto tile size runs
-      # GPU jobs too long to be preempted and the driver kills the context.
-      # Tile size 128 runs clean. Upscaler has no tile-size option, so add -t.
+      # SWITCH TIMEOUT) on the RTX 4070 SUPER.
       (_final: prev: {
         upscaler = prev.upscaler.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
@@ -66,11 +64,13 @@
 #       pkgs-stable.audacity
       spotdl
       deno # Required for spotdl: nix-shell -p spotdl URL
-      #pkgs-stable.davinci-resolve #Vdeo Editing
-      #pkgs-stable.openshot-qt #Video Editing
+#       pkgs-stable.davinci-resolve #Vdeo Editing
+#       pkgs-stable.openshot-qt #Video Editing
       parabolic
+      kdePackages.kdenlive
 #       pkgs-stable.obs-studio
-      # VLC is in vlc.nix
+
+
 
       # --- Utilities ---
       dysk

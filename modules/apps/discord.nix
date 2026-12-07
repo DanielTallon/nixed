@@ -60,6 +60,14 @@
 
       quickCss = ''
         @import url("https://ridge.codeberg.page/Discord-Adblock/discord-adblock.css");
+
+        /* "Get Nitro" popover above the account panel (e.g. the Voicemod promo).
+           Hides its whole click-trap layer so it can't block clicks either.
+           The _81IzEA hash is Discord's CSS-module suffix; if a Discord update
+           brings the popup back, re-check the class names in DevTools. */
+        [class*="clickTrapContainer_"]:has([class*="popoverRoot_81IzEA"]) {
+          display: none !important;
+        }
       '';
 
       config = {

@@ -34,9 +34,12 @@
 #  Deploy. Before a big Vortex version jump, back up the compatdata folder.
 # =================================================================
 {
-  flake.modules.nixos.steam = { pkgs, inputs, ... }:
+  flake.modules.nixos.steam = { config, lib, pkgs, ... }:
   let
-    nix-packages = inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system};
+    noctalia = config.programs.noctalia.package;
+    # See "Night light off while a game runs" below.
+    gameNightLight = config.programs.noctalia.enable
+      && lib.versionOlder "5.6.0" noctalia.version;
   in
   {
     # --- Gameing: Steam ---
@@ -65,8 +68,12 @@
       extest.enable = true;
       extraCompatPackages = with pkgs; [
         proton-ge-bin
-#         proton-ge-bin nix-packages.proton-ge-w3rt
-        nix-packages.proton-wineland
+#         inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.proton-ge-w3rt
+        # Proton-Wineland, AVX2 build. nixpkgs calls it "Proton-Wineland-v3";
+        # renamed to "Proton-Wineland", the name Steam already has saved for
+        # Witcher 3, so the game keeps it. nixpkgs keeps the name the same
+        # across updates, so the choice also survives every version bump.
+        (proton-wineland-v3-bin.overrideAttrs { steamDisplayName = "Proton-Wineland"; })
         #inputs.nix-proton-cachyos.packages.${pkgs.stdenv.hostPlatform.system}.proton-cachyos
         #run: nix flake update nix-proton-cachyos, first before uncommenting out the line above.
       ];
@@ -103,6 +110,44 @@
       text = ''
         [Scope]
         ManagedOOMPreference=avoid
+      '' + lib.optionalString gameNightLight ''
+
+        # Daytime screen color while any game runs (game-night-light below).
+        [Unit]
+        Wants=game-night-light.service
+      '';
+    };
+
+    # --- Night light off while a game runs ---
+    # Every game scope above pulls this in. It shows Noctalia's daytime color
+    # (no warm tint) for as long as at least one game is open, and the last
+    # game to close lets it stop (StopWhenUnneeded), which hands the color
+    # back to night light. It never turns night light on or off: when night
+    # light is off it does nothing, and Mod+N during a game works as usual.
+    # Noctalia keeps this only in memory, so restarting Noctalia clears it.
+    # Vortex runs as a non-Steam shortcut in a scope too, so it counts as a game.
+    #
+    # Needs Noctalia's nightlight-temperature-set, added after 5.6.0 (Nov
+    # 2026). Until nixpkgs ships a newer Noctalia this is left out of the
+    # build, and it turns itself on with the update that brings one.
+    systemd.user.services.game-night-light = lib.mkIf gameNightLight {
+      description = "Daytime screen color while a Steam game runs";
+      # Only under Niri, where Noctalia runs; in Plasma it's skipped quietly.
+      requisite = [ "noctalia.service" ];
+      after = [ "noctalia.service" ];
+      unitConfig.StopWhenUnneeded = true;
+      path = [ noctalia ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      # The day temperature from Noctalia's own settings, so this follows it.
+      script = ''
+        day=$(noctalia msg config-get nightlight.temperature_day)
+        noctalia msg nightlight-temperature-set "$day"
+      '';
+      preStop = ''
+        noctalia msg nightlight-temperature-clear
       '';
     };
 

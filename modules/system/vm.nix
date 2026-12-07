@@ -1,6 +1,6 @@
 # /.dotfiles/modules/system/vm.nix
-# Virtual machines: libvirt + virt-manager, and VM Curator (drives QEMU
-# directly, no libvirt), with UEFI firmware where VM Curator can find it and
+# Virtual machines: VM Curator (drives QEMU directly, no libvirt), with UEFI
+# firmware where VM Curator can find it and
 # optional single-GPU passthrough (custom.vm.gpuPassthrough, off by default).
 {
   flake.modules.nixos.vm = { config, lib, pkgs, username, ... }:
@@ -152,41 +152,9 @@
 
       config = lib.mkMerge [
         {
-          # --- libvirt / virt-manager (moved from configuration.nix) ---
-          virtualisation.libvirtd = {
-            enable = true;
-            onShutdown = "shutdown"; # cleanly power VMs off instead of suspending
-            onBoot = "ignore";       # don't auto-start/resume anything at boot
-            qemu = {
-              package = pkgs.qemu_kvm;
-              swtpm.enable = true;   # TPM 2.0 for Windows 11 guests in virt-manager
-            };
-          };
-
-          programs.virt-manager.enable = true;
-
-          # USB redirection over SPICE
+          # USB redirection over SPICE: the setuid ACL helper that virt-viewer's
+          # spice-app display uses to hand host USB devices to a guest
           virtualisation.spiceUSBRedirection.enable = true;
-
-          # Make sure libvirt's "default" NAT network is autostarted and running
-          systemd.services.libvirt-default-network = {
-            description = "Ensure libvirt default network is active";
-            after = [ "libvirtd.service" ];
-            requires = [ "libvirtd.service" ];
-            wantedBy = [ "multi-user.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-            };
-            path = [ config.virtualisation.libvirtd.package pkgs.gnugrep ];
-            script = ''
-              # Nothing to do if the network was never defined
-              virsh net-info default >/dev/null 2>&1 || exit 0
-
-              virsh net-autostart default
-              virsh net-info default | grep -q '^Active:.*yes' || virsh net-start default
-            '';
-          };
 
           # --- VM Curator ---
           environment.systemPackages = [
@@ -227,9 +195,9 @@
           };
 
           # UEFI firmware. VM Curator's only NixOS path is
-          # /run/libvirt/nix-ovmf/OVMF_CODE.fd, but libvirt links QEMU's
-          # edk2-*.fd names there now, so it never matches and VM Curator falls
-          # back to a path that doesn't exist. Expose OVMFFull under the Debian
+          # /run/libvirt/nix-ovmf/OVMF_CODE.fd, which only libvirt creates (and
+          # with QEMU's edk2-*.fd names, so it never matched anyway). Expose
+          # OVMFFull under the Debian
           # 4M names it does check; launch.sh then points at stable paths that
           # survive garbage collection.
           systemd.tmpfiles.rules = [
@@ -246,7 +214,7 @@
           ];
 
           # Lists merge with the user block in configuration.nix
-          users.users.${username}.extraGroups = [ "libvirtd" "kvm" ];
+          users.users.${username}.extraGroups = [ "kvm" ];
         }
 
         # --- Single-GPU passthrough ---

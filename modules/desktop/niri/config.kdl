@@ -157,6 +157,11 @@ layer-rule {
 
 binds {
     
+
+    // Column sizing
+    
+    
+    
     
     
 
@@ -176,6 +181,10 @@ binds {
     Mod+Z hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "control-center" "bluetooth"; }
     Mod+Comma hotkey-overlay-title="Noctalia settings" { spawn "noctalia" "msg" "settings-toggle"; }
     Mod+X hotkey-overlay-title="Power menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
+    // Night light on/off by hand, no schedule: the schedule stays off in
+    // Noctalia and this flips its "force" override. Noctalia only keeps that
+    // in memory, so a restart or reboot always comes back with it off.
+    Mod+N hotkey-overlay-title="Night light on/off" { spawn "noctalia" "msg" "nightlight-force-toggle"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
@@ -236,8 +245,8 @@ binds {
     Mod+J     { focus-window-or-workspace-down; }
     Mod+I     { focus-window-or-workspace-up; }
 
-    Mod+Shift+Left  { move-column-left; }
-    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Left  { consume-or-expel-window-left; }
+    Mod+Shift+Right { consume-or-expel-window-right; }
     Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
     Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
 
@@ -279,10 +288,6 @@ binds {
     Mod+Shift+3 { move-column-to-workspace 3; }
     Mod+Shift+4 { move-column-to-workspace 4; }
     Mod+Shift+5 { move-column-to-workspace 5; }
-
-    // Column sizing
-    Mod+BracketLeft  { consume-or-expel-window-left; }
-    Mod+BracketRight { consume-or-expel-window-right; }
     Mod+R       { switch-preset-column-width; }
     Mod+F       { maximize-column; }
     Mod+Shift+F { maximize-window-to-edges; }
@@ -301,7 +306,6 @@ binds {
 
     // Session
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-    Mod+Shift+E { quit; }
     Mod+W { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+D { toggle-column-tabbed-display; }
 }

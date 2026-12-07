@@ -39,7 +39,7 @@
     # --- Faster shutdown ---
     # Wait 10s (default 90s) for a hung service or app before killing it at
     # shutdown/reboot (from CachyOS-Settings). Units that set their own timeout
-    # keep it, e.g. libvirt-guests still gives VMs time to shut down cleanly.
+    # keep it.
     systemd.settings.Manager.DefaultTimeoutStopSec = "10s";
     # Unstable has systemd.user.settings; 26.05 only has user.extraConfig.
     # Drop the else branch once stable has settings.

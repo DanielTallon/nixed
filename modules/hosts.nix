@@ -155,6 +155,7 @@ let
 
     # --- Gaming ---
     "gaming"
+    "ludusavi"
     "steam"
   ];
 
