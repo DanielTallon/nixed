@@ -3,10 +3,19 @@
 # padding, window size, no chrome). Fish, Oh My Posh, aliases and functions
 # live in the shell, so they come along on their own.
 {
-  flake.modules.homeManager.ghostty = { ... }: {
+  flake.modules.homeManager.ghostty = { pkgs, ... }: {
     programs.ghostty = {
       enable = true; # also installs the package
       enableFishIntegration = true;
+
+      # Ctrl+mouse wheel zooms (font size +/-1pt per notch), like Konsole.
+      # Ghostty 1.4 can't bind the wheel in its config, so this is a local
+      # patch to its scroll handler. Ctrl+0 still resets the size. It means
+      # Ghostty builds from source; if an update fails to apply the patch,
+      # delete this `package` line to go back to stock Ghostty.
+      package = pkgs.ghostty.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./ghostty/ghostty-ctrl-scroll-zoom.patch ];
+      });
 
       # Same colors as Konsole's BreezeTransparent scheme (konsole.nix),
       # converted from R,G,B to hex. Konsole's Color0-7 -> palette 0-7,

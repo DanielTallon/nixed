@@ -1,0 +1,35 @@
+--- a/src/Surface.zig
++++ b/src/Surface.zig
+@@ -250,6 +250,8 @@
+     /// Pending scroll amounts for high-precision scrolls
+     pending_scroll_x: f64 = 0,
+     pending_scroll_y: f64 = 0,
++    /// Ctrl+wheel zoom steps not yet applied (fractions of a notch).
++    pending_zoom: f64 = 0,
+ 
+     /// True if the mouse is hidden
+     hidden: bool = false,
+@@ -3596,6 +3598,23 @@
+     // Always show the mouse again if it is hidden
+     if (self.mouse.hidden) self.showMouse();
+ 
++    // Ctrl+wheel zooms like Konsole: each wheel notch (or each line's worth
++    // of touchpad scrolling) changes the font size by 1pt. Only plain Ctrl,
++    // so Ctrl+Shift etc. still go to the terminal.
++    if (yoff != 0 and self.mouse.mods.equal(.{ .ctrl = true })) {
++        const cell_size: f64 = @floatFromInt(self.size.cell.height);
++        const steps_f: f64 = if (scroll_mods.precision) yoff / cell_size else yoff;
++        const poff: f64 = self.mouse.pending_zoom + steps_f;
++        const steps: f64 = @trunc(poff);
++        self.mouse.pending_zoom = poff - steps;
++        if (steps > 0) {
++            _ = try self.performBindingAction(.{ .increase_font_size = @floatCast(steps) });
++        } else if (steps < 0) {
++            _ = try self.performBindingAction(.{ .decrease_font_size = @floatCast(-steps) });
++        }
++        return;
++    }
++
+     const y: ScrollAmount = if (yoff == 0) .{} else y: {
+         // We use cell_size to determine if we have accumulated enough to trigger a scroll
+         const cell_size: f64 = @floatFromInt(self.size.cell.height);
