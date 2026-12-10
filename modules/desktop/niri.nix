@@ -101,6 +101,19 @@ in
       overrideStrategy = "asDropin";
       environment.QT_QPA_PLATFORMTHEME = "kde";
     };
+    # Same for Dolphin when an app asks D-Bus to show a file (the screenshot
+    # tool's "open folder", browsers' "show in folder"): D-Bus starts it as
+    # plasma-dolphin.service, whose windows were light Breeze without this.
+    systemd.user.services.plasma-dolphin = {
+      overrideStrategy = "asDropin";
+      # Otherwise NixOS writes a PATH of just coreutils/grep/sed/systemd into
+      # the drop-in, and Dolphin could no longer open files in other apps.
+      path = lib.mkForce [ ];
+      environment = {
+        QT_QPA_PLATFORMTHEME = "kde";
+        XDG_MENU_PREFIX = "plasma-";
+      };
+    };
 
     environment.systemPackages = [
       pkgs.xwayland-satellite # X11 apps (Steam, older games); niri starts it on demand

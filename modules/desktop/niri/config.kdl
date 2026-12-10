@@ -176,11 +176,17 @@ binds {
     Mod+E hotkey-overlay-title="Dolphin" { spawn "dolphin"; }
     Mod+B hotkey-overlay-title="Brave Origin" { spawn "brave-origin"; }
     Mod+Space hotkey-overlay-title="Wallpaper picker" { spawn "wallpaperpicker" "toggle"; }
+    // Desktop themes over the wallpaper (the picker's desktopTheme option).
+    // A notice names each one; a rebuild with a new desktopTheme.theme wins.
+    Mod+Ctrl+Space hotkey-overlay-title="Next desktop theme" { spawn "wallpaperpicker" "theme" "next"; }
+    Mod+Shift+Space hotkey-overlay-title="Previous desktop theme" { spawn "wallpaperpicker" "theme" "previous"; }
+    Mod+Alt+Space hotkey-overlay-title="Desktop theme on/off" { spawn "wallpaperpicker" "theme" "toggle"; }
     Mod+S hotkey-overlay-title="Control center" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
     Mod+M hotkey-overlay-title="Media" { spawn "noctalia" "msg" "panel-toggle" "control-center" "media"; }
     Mod+Z hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "control-center" "bluetooth"; }
     Mod+Comma hotkey-overlay-title="Noctalia settings" { spawn "noctalia" "msg" "settings-toggle"; }
-    Mod+X hotkey-overlay-title="Power menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
+    // The desktop theme's power menu, or Noctalia's with no theme on.
+    Mod+X hotkey-overlay-title="Power menu" { spawn "wallpaperpicker" "power"; }
     // Night light on/off by hand, no schedule: the schedule stays off in
     // Noctalia and this flips its "force" override. Noctalia only keeps that
     // in memory, so a restart or reboot always comes back with it off.

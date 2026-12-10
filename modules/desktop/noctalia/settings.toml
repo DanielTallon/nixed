@@ -25,7 +25,7 @@ end = [
 ]
 margin_ends = 25
 padding = 20
-start = [ "launcher", "workspaces" ]
+start = [ "launcher" ]
 
     [[bar.default.capsule_group]]
     accordion = false
@@ -169,6 +169,32 @@ time_format = "{:%-I:%M %p}"
     region_modifier = "super"
     remember_last_region = true
     save_to_file = false
+
+    # The power menu (Mod+X). Lock runs the picker's lock: the desktop
+    # theme's lock screen, or Noctalia's own when no theme is on (or the
+    # themed one fails). The rest are Noctalia's defaults, which this list
+    # replaces, so they're spelled out.
+    [[shell.session.actions]]
+    action = "lock"
+    command = "wallpaperpicker lock"
+    shortcut = "1"
+
+    [[shell.session.actions]]
+    action = "logout"
+    shortcut = "2"
+
+    [[shell.session.actions]]
+    action = "lock_and_suspend"
+    shortcut = "3"
+
+    [[shell.session.actions]]
+    action = "reboot"
+    shortcut = "4"
+
+    [[shell.session.actions]]
+    action = "shutdown"
+    variant = "destructive"
+    shortcut = "5"
 
 [theme]
 community_palette = "Oxocarbon"
