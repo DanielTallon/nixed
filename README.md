@@ -1,5 +1,9 @@
 # nixed
 
+<p align="center">
+  <img src="assets/nixos-chase-glitch.gif" width="600" alt="The nixos-chase-glitch boot splash: the NixOS logo with a light chasing around the snowflake and a short red and cyan glitch burst"/>
+</p>
+
 My daily-driver NixOS dotfiles. One setup, two flavors: rolling release for my gaming rig, stable release for my older laptop. Nothing fancy.
 
 A flake-based NixOS + Home Manager config in the dendritic pattern (flake-parts + import-tree: every `.nix` file under `modules/` is picked up automatically, and each feature keeps its NixOS and Home Manager halves in the same file). Shared as-is in case any of it is useful. It's not a general-purpose template, so expect to adapt things rather than a turnkey experience.
@@ -159,6 +163,35 @@ Encrypted backups also include saved passwords, Health data and Wi-Fi settings. 
 A first full backup can take an hour or more. Before you start it, set the phone's **Auto-Lock to Never** (Settings → Display & Brightness), and plug into a port on the motherboard rather than a hub or front-panel port. If it stalls (watch `du -sm ~/iphone-backup` and the number stops climbing), unplug the phone to stop it, restart `usbmuxd` (`sudo systemctl restart usbmuxd`), and run it again.
 
 ## Structure
+
+```text
+nixed/
+├── flake.nix / flake.lock      # flake inputs and outputs
+├── username.nix                # your login name, filled in by the installer
+├── limine-pins.json            # generations Boot Gardener pinned to the boot menu
+├── assets/
+│   └── nixos-chase-glitch.gif  # the boot splash at the top of this README
+├── hosts/
+│   ├── desktop/                # nixos: hardware, gpu.nix, dualboot.nix, locale.nix
+│   └── nixos-stable/           # same files for the stable host
+├── modules/                    # one file per feature, picked up by import-tree
+│   ├── hosts.nix               # both hosts and the shared features list
+│   ├── checks.nix              # both hosts as flake checks, for nix-fast-build
+│   ├── bootstrap.nix           # one-command setup: GPU and Windows detection
+│   ├── installer.nix           # the two-stage install from the minimal ISO
+│   ├── system/                 # boot, kernel, networking, audio, hardware…
+│   ├── desktop/                # Niri, Noctalia, Plasma, terminals, wallpapers…
+│   │   ├── niri/               # config.kdl, linked into place
+│   │   └── noctalia/           # settings.toml, linked into place
+│   ├── shell/                  # fish, aliases, fastfetch, superfile
+│   ├── apps/                   # browsers, media, Discord, Spotify…
+│   ├── gaming/                 # Steam, Proton, Gamescope, lsfg-vk
+│   └── dev/                    # git
+├── installer/                  # disk layout, base system, first-boot stage
+└── scripts/                    # iphone-music-sync.sh and other helpers
+```
+
+More detail:
 
 - `flake.nix` / `flake.lock` — flake inputs and outputs
 - `hosts/` — per-machine files (desktop, nixos-stable): hardware config, plus `gpu.nix`, `dualboot.nix` and `locale.nix`, written by the install commands
