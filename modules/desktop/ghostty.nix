@@ -43,9 +43,43 @@
         ];
       };
 
+      # Noctalia's colors (~/.config/noctalia/colors.json): surface/onSurface
+      # for background/foreground, error/tertiary/primary/secondary for
+      # red/green/yellow/blue, onSurfaceVariant for the dark gray (palette 8)
+      # that nh's build display uses for borders and labels. Noctalia has no
+      # cyan or magenta, so those are matching neon tones. Palette 9-15 are
+      # lighter versions of 1-7. Red and green differ a lot in brightness
+      # (mint is light, red is mid-tone), not just in hue. Fixed values: if
+      # Noctalia's palette changes, copy the new colors.json values in here.
+      themes.Noctalia = {
+        background = "070722";
+        foreground = "f3edf7";
+        palette = [
+          "0=#11112d"
+          "1=#fd4663"
+          "2=#9bfece"
+          "3=#fff59b"
+          "4=#a9aefe"
+          "5=#e59bff"
+          "6=#7be6ff"
+          "7=#c9c6e3"
+          "8=#7c80b4"
+          "9=#ff7a8f"
+          "10=#c4ffe4"
+          "11=#fffac8"
+          "12=#ccd0ff"
+          "13=#f2c4ff"
+          "14=#b0f2ff"
+          "15=#ffffff"
+        ];
+      };
+
       settings = {
-        theme = "BreezeTransparent";
-        bold-color = "#3daee9"; # Konsole's ForegroundIntense
+        theme = "Noctalia"; # "BreezeTransparent" for the old Konsole look
+        bold-color = "#ccd0ff"; # light Noctalia lavender (was Konsole's #3daee9)
+        # Faint text (dix's unchanged package names, etc.) at 80% instead of
+        # Ghostty's default 50%, so it stays readable.
+        faint-opacity = 0.8;
 
         font-family = "JetBrainsMono Nerd Font";
         font-size = 13;
