@@ -1,8 +1,8 @@
 """Play Cyberpunk UI sounds for niri events; pause key sounds while gaming.
 
 Reads `niri msg --json event-stream` and plays a .wav from $SOUNDS for:
-window open / close / move, overview open / close, screenshots and
-urgent windows. Workspace switches are silent. While a game window has
+window open / close, overview open / close, screenshots and urgent
+windows. Workspace switches and window moves are silent. While a game window has
 focus, these sounds are skipped and the key-sound service ($KEYS_UNIT) is
 stopped; it starts again when focus leaves the game.
 
@@ -24,12 +24,10 @@ KEYS_UNIT = os.environ["KEYS_UNIT"]
 GAME_APP_IDS = [p for p in os.environ["GAME_APP_IDS"].split(",") if p]
 
 MIN_GAP = 0.12  # seconds; the same sound won't play more often than this
-SETTLE = 0.4  # after a window opens or closes, its neighbors shifting columns isn't a "move"
 STARTUP = 1.0  # the event stream starts with a burst of current state; stay quiet through it
 
 windows = {}  # id -> window, kept current from the event stream
 last_played = {}  # sound name -> time it last played
-quiet_moves_until = 0.0
 in_game = False
 started = time.monotonic()
 
@@ -64,9 +62,6 @@ def focus_changed(win):
 
 
 def handle(kind, data):
-    global quiet_moves_until
-    now = time.monotonic()
-
     if kind == "WindowsChanged":
         windows.clear()
         for win in data["windows"]:
@@ -80,35 +75,17 @@ def handle(kind, data):
         windows[win["id"]] = win
         if old is None:
             play("window-open")
-            quiet_moves_until = now + SETTLE
-        elif old["workspace_id"] != win["workspace_id"] or old["is_floating"] != win["is_floating"]:
-            play("window-move")
         if win["is_focused"]:
             focus_changed(win)
 
     elif kind == "WindowClosed":
         if windows.pop(data["id"], None) is not None:
             play("window-close")
-            quiet_moves_until = now + SETTLE
 
     elif kind == "WindowFocusChanged":
         for win in windows.values():
             win["is_focused"] = win["id"] == data["id"]
         focus_changed(windows.get(data["id"]))
-
-    elif kind == "WindowLayoutsChanged":
-        # A tiled window changed column or place in its column. Floating windows
-        # dragged with the mouse don't count; that would be a sound per frame.
-        moved = False
-        for win_id, layout in data["changes"]:
-            win = windows.get(win_id)
-            if win is None:
-                continue
-            if win["layout"]["pos_in_scrolling_layout"] != layout["pos_in_scrolling_layout"]:
-                moved = True
-            win["layout"] = layout
-        if moved and now >= quiet_moves_until:
-            play("window-move")
 
     elif kind == "OverviewOpenedOrClosed":
         play("overview-open" if data["is_open"] else "overview-close")

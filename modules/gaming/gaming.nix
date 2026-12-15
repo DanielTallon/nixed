@@ -20,7 +20,7 @@
     # --- Gaming: Gamescope ---
     programs.gamescope = {
       enable = true;
-      capSysNice = true;
+      capSysNice = false; # the cap wrapper fails inside Steam's sandbox ("failed to inherit capabilities"); ananicy + GameMode handle priority
     };
 
     # --- Gaming: Gamemode ---

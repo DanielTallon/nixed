@@ -1,7 +1,7 @@
 # /.dotfiles/modules/desktop/cyber-sounds.nix
 # Desktop sounds on Niri: starship-console beeps while typing, and Cyberpunk
-# 2077 UI blips for window open / close / move, the overview, screenshots
-# and urgent windows (workspace switches are silent). Niri only; Plasma
+# 2077 UI blips for window open / close, the overview, screenshots and
+# urgent windows (workspace switches and window moves are silent). Niri only; Plasma
 # stays silent.
 # Desktop only (modules/hosts.nix).
 #
@@ -12,7 +12,6 @@
 # share them.
 #   window opens           ui_main_menu_open_tab, glitched*   window-open.wav
 #   window closes          ui_radial_menu_close    window-close.wav
-#   window moves           ui_radial_menu_open, glitched*     window-move.wav
 #   overview opens         ui_menu_full_screen_perk_espionage_start__01_Play  overview-open.wav
 #   overview closes        ui_menu_full_screen_close_01_Play                  overview-close.wav
 #   screenshot             ui_menu_map_pin_created screenshot.wav
