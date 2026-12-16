@@ -182,7 +182,7 @@ binds {
     Mod+Shift+Space hotkey-overlay-title="Previous desktop theme" { spawn "wallpaperpicker" "theme" "previous"; }
     Mod+Alt+Space hotkey-overlay-title="Desktop theme on/off" { spawn "wallpaperpicker" "theme" "toggle"; }
     Mod+S hotkey-overlay-title="Control center" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
-    Mod+M hotkey-overlay-title="Media" { spawn "noctalia" "msg" "panel-toggle" "control-center" "media"; }
+    Mod+M hotkey-overlay-title="Media player" { spawn "noctalia" "msg" "panel-toggle" "danieltallon/vinyl:player"; }
     Mod+Z hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "control-center" "bluetooth"; }
     Mod+Comma hotkey-overlay-title="Noctalia settings" { spawn "noctalia" "msg" "settings-toggle"; }
     // The desktop theme's power menu, or Noctalia's with no theme on.
@@ -697,4 +697,7 @@ gestures {
     hot-corners {
         off
     }
+}
+hotkey-overlay {
+    skip-at-startup
 }

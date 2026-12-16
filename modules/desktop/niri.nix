@@ -12,7 +12,7 @@
 # nh os switch. Leftovers in ~/.config/noctalia and ~/.local/state/noctalia
 # can be deleted by hand, and so can the noctalia/ and niri/ folders next to
 # this file.
-{ config, ... }:
+{ config, inputs, ... }:
 let
   hmModule = config.flake.modules.homeManager.niri;
 in
@@ -311,6 +311,31 @@ in
         show_label = false  # icon only, no Wi-Fi network name
       [widget.tray]
         hidden = [ "blueman" ]  # Noctalia's bluetooth widget covers it
+      [widget.media.actions]
+        # Click the song in the bar: the Vinyl player (turning cover, equalizer)
+        left = "panel-toggle danieltallon/vinyl:player"
+
+      # Defaults for the laptop and other nixed machines. The desktop's
+      # settings.toml overrides these (manual address, 300px visualizers),
+      # and publish-nixed.sh strips those overrides from the public copy, so
+      # updates on the laptop always land back on these values.
+      [location]
+      auto_locate = true  # weather location from IP
+      [widget.audio_visualizer]
+        width = 180
+      [widget.audio_visualizer_right]
+        type = "audio_visualizer"
+        width = 180
+
+      # Vinyl, a Noctalia plugin from nix-packages (noctalia-vinyl/)
+      [plugins]
+      enabled = [ "danieltallon/vinyl" ]
+
+      [[plugins.source]]
+      name     = "nix-packages"
+      kind     = "path"
+      location = "${inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.noctalia-vinyl}/share/noctalia/plugins"
+      enabled  = true
 
       [dock]
       enabled = true

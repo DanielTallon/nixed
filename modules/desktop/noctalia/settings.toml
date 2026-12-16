@@ -80,7 +80,7 @@ main_axis_padding = 10
 [location]
 
 [lockscreen]
-blur_intensity = 0.34999999217689037
+blur_intensity = 0.3499999921768904
 
 [lockscreen_widgets]
 enabled = false
@@ -96,7 +96,7 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-1" ]
     box_height = 196.0
     box_width = 810.0
     cx = 1274.0
-    cy = 884.99993896484375
+    cy = 884.9999389648438
     output = "DP-1"
     placement_height = 1067.0
     placement_width = 2548.0
@@ -149,7 +149,10 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-1" ]
         show_weather = true
 
 [notification]
-background_opacity = 0.89999997988343239
+background_opacity = 0.8999999798834324
+
+[plugins]
+enabled = [ "danieltallon/vinyl" ]
 
 [shell]
 time_format = "{:%-I:%M %p}"
@@ -214,7 +217,6 @@ color_1 = "on_secondary_container"
 color_2 = "hover"
 reversed = true
 show_when_idle = true
-width = 300
 
 [widget.audio_visualizer_right]
 bands = 50
@@ -223,7 +225,6 @@ color_2 = "on_secondary_container"
 reversed = true
 show_when_idle = true
 type = "audio_visualizer"
-width = 300
 
 [widget.bluetooth]
 enabled = false
@@ -235,8 +236,8 @@ enabled = false
 enabled = false
 
 [widget.clock]
-font_scale = 0.85000000000000009
-scale = 0.85000000000000009
+font_scale = 0.8500000000000001
+scale = 0.8500000000000001
 
 [widget.control-center]
 enabled = false
@@ -244,7 +245,7 @@ enabled = false
 [widget.launcher]
 custom_image = "/run/current-system/sw/share/icons/hicolor/scalable/apps/nix-snowflake.svg"
 glyph = "brand-snowflake"
-scale = 1.3500000000000001
+scale = 1.35
 
 [widget.media]
 art_size = 20
@@ -266,5 +267,5 @@ enabled = false
 enabled = false
 
 [widget.weather]
-font_scale = 0.85000000000000009
-scale = 0.85000000000000009
+font_scale = 0.8500000000000001
+scale = 0.8500000000000001
