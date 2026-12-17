@@ -297,7 +297,8 @@ binds {
     Mod+R       { switch-preset-column-width; }
     Mod+F       { maximize-column; }
     Mod+Shift+F { maximize-window-to-edges; }
-    Mod+C       { center-column; }
+    // Centers and widens; the width comes back when focus moves on (niri.nix)
+    Mod+C hotkey-overlay-title="Center and widen column" { spawn "niri-center-expand"; }
     Mod+V       { toggle-window-floating; }
     Mod+Minus   { set-column-width "-10%"; }
     Mod+Equal   { set-column-width "+10%"; }

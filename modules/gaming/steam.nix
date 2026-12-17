@@ -40,6 +40,28 @@
     # See "Night light off while a game runs" below.
     gameNightLight = config.programs.noctalia.enable
       && lib.versionOlder "5.6.0" noctalia.version;
+
+    # --- `cursor capture` skip list ---
+    # Steam appids that `cursor capture` leaves alone (see "Cursor lock" below).
+    # A game listed here also has the lock taken back out on the next run.
+    # The appid is in the game's store URL, or Properties > Updates.
+    # Steam's own Proton/runtime entries are skipped without being listed.
+    cursorCaptureSkip = {
+      "993090" = "Lossless Scaling, a tool, not a game";
+      "1495710" = "Cyberpunk 2077 Bonus Content, nothing to launch";
+      "292030" = "The Witcher 3, freezes under gamescope";
+    };
+    cursor = pkgs.writers.writePython3Bin "cursor" {
+      libraries = [ pkgs.python3Packages.vdf ];
+      flakeIgnore = [ "E501" ];
+    } (builtins.replaceStrings
+      [ "SKIP: dict[str, str] = {}  # @skip-list@" ]
+      [ ("SKIP: dict[str, str] = {\n"
+        + lib.concatStrings (lib.mapAttrsToList
+            (appid: why: "    ${builtins.toJSON appid}: ${builtins.toJSON why},\n")
+            cursorCaptureSkip)
+        + "}") ]
+      (builtins.readFile ./cursor-capture.py));
   in
   {
     # --- Gameing: Steam ---
@@ -83,6 +105,18 @@
     # steamtinkerlaunch brings its own xdotool, xwininfo and yad.
     environment.systemPackages = with pkgs; [
       steamtinkerlaunch
+      # Cursor lock: `cursor capture` (Steam fully closed) adds
+      #   gamescope -W <w> -H <h> -r <hz> -f --force-grab-cursor --
+      # to every installed game's launch options, so the cursor can't slide
+      # onto the other monitor and throw off the game's resolution. Size and
+      # refresh rate come from the largest monitor in niri (or --size
+      # 3440x1440@144). Existing options are kept: env vars stay in front,
+      # wrappers like gamemoderun and RoN's bash -c run inside gamescope.
+      # Games that already use gamescope aren't touched. Run it again after
+      # installing games. `cursor release` takes it all back out, and both
+      # take -n (dry run). Skip list: cursorCaptureSkip above.
+      # gamescope needs programs.gamescope.capSysNice = false (gaming.nix).
+      cursor
       # DLSS override (from CachyOS-Settings). Steam launch option:
       #   dlss-swapper %command%
       # Proton downloads NVIDIA's newest DLSS files for the game, and DXVK-NVAPI

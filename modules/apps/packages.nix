@@ -74,6 +74,7 @@
 
       # --- Utilities ---
       dysk
+      gearlever # AppImage manager: drag one in to install it with a menu entry
       gnome-disk-utility
       keepassxc
       pv

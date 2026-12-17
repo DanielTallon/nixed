@@ -147,7 +147,125 @@ in
     home-manager.users.${username}.imports = [ hmModule ];
   };
 
-  flake.modules.homeManager.niri = { config, lib, pkgs, ... }: {
+  flake.modules.homeManager.niri = { config, lib, pkgs, ... }:
+  let
+    # Meta+C: center the focused column and widen it, until focus moves on.
+    # Run with no argument from the keybind; "watch" is the service.
+    niriCenterExpand = pkgs.writers.writePython3Bin "niri-center-expand" {
+      flakeIgnore = [ "E501" ];
+    } ''
+      import json
+      import os
+      import subprocess
+      import sys
+      import time
+
+      NIRI = "${pkgs.niri}/bin/niri"
+      # Keep these in step with layout { } in niri/config.kdl.
+      GAPS = 12
+      PRESETS = [0.33333, 0.5, 0.66667]
+      STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "niri-center-expand.json")
+
+
+      def niri(*args):
+          return subprocess.run([NIRI, "msg", *args], capture_output=True, text=True).stdout
+
+
+      def query(what):
+          return json.loads(niri("--json", what))
+
+
+      def load_state():
+          try:
+              with open(STATE) as f:
+                  return json.load(f)
+          except (OSError, ValueError):
+              return None
+
+
+      def drop_state():
+          try:
+              os.remove(STATE)
+          except FileNotFoundError:
+              pass
+
+
+      def percent(prop):
+          return f"{prop * 100:.3f}%"
+
+
+      def center_expand():
+          win = query("focused-window")
+          if win is None or win["is_floating"]:
+              niri("action", "center-column")
+              return
+          state = load_state()
+          if state is None or state["id"] != win["id"]:
+              # Turn the tile's width back into a share of the screen, the
+              # way niri sizes columns: (screen - gaps) * share - gaps.
+              # Within half a percent of a preset counts as that preset.
+              screen = query("focused-output")["logical"]["width"]
+              prop = (win["layout"]["tile_size"][0] + GAPS) / (screen - GAPS)
+              near = min(PRESETS, key=lambda p: abs(p - prop))
+              if abs(near - prop) < 0.005:
+                  prop = near
+              wider = [p for p in PRESETS if p > prop + 0.005]
+              if wider:
+                  with open(STATE, "w") as f:
+                      json.dump({"id": win["id"], "width": percent(prop)}, f)
+                  niri("action", "set-window-width", "--id", str(win["id"]), percent(wider[0]))
+                  wait_for_resize(win["layout"]["tile_size"][0])
+          niri("action", "center-column")
+
+
+      def wait_for_resize(old_width):
+          # Niri centers a column by the size its window has drawn at, and
+          # some apps (Brave) take a moment to redraw at the new width, so
+          # centering straight away leaves them off center. Give it up to a
+          # second.
+          for _ in range(50):
+              win = query("focused-window")
+              if win is None or abs(win["layout"]["tile_size"][0] - old_width) >= 1:
+                  return
+              time.sleep(0.02)
+
+
+      def focus_changed(focused_id):
+          state = load_state()
+          if state is None or focused_id is None or focused_id == state["id"]:
+              return
+          windows = {w["id"]: w for w in query("windows")}
+          widened = windows.get(state["id"])
+          focused = windows.get(focused_id)
+          if widened is None or widened["is_floating"]:
+              drop_state()  # closed, or floating now; nothing to put back
+          elif focused is None or focused["is_floating"]:
+              return
+          elif focused["workspace_id"] != widened["workspace_id"]:
+              return  # another workspace or monitor; this one stays centered
+          elif focused["layout"]["pos_in_scrolling_layout"][0] != widened["layout"]["pos_in_scrolling_layout"][0]:
+              niri("action", "set-window-width", "--id", str(state["id"]), state["width"])
+              drop_state()
+
+
+      def watch():
+          drop_state()  # niri restarted, so the ids in it are stale
+          stream = subprocess.Popen([NIRI, "msg", "--json", "event-stream"],
+                                    stdout=subprocess.PIPE, text=True)
+          for line in stream.stdout:
+              event = json.loads(line)
+              if "WindowFocusChanged" in event:
+                  focus_changed(event["WindowFocusChanged"]["id"])
+          raise SystemExit(stream.wait() or 1)
+
+
+      if sys.argv[1:] == ["watch"]:
+          watch()
+      else:
+          center_expand()
+    '';
+  in
+  {
     # --- A window alone on its workspace goes wide ---
     # Niri can't pick a width by how many windows a workspace has, so this
     # watches niri's event stream. Whenever a workspace is down to one tiled
@@ -256,6 +374,31 @@ in
                           layout_changed(win_id, layout)
           raise SystemExit(stream.wait() or 1)
         '');
+        Restart = "on-failure";
+      };
+      Install.WantedBy = [ "niri.service" ];
+    };
+
+    # --- Meta+C centers and widens; the width comes back afterwards ---
+    # Niri can center a column or change its width, but a bind runs only one
+    # action and nothing in niri puts a width back later. So Meta+C
+    # (niri/config.kdl) runs niri-center-expand: it notes the column's width,
+    # widens it to the next preset (what Meta+R would pick, but never
+    # narrower: at the widest preset it just centers), and centers it. The
+    # service below watches niri's event stream; once focus moves to another
+    # column on that workspace, the window goes back to the width it had.
+    # Focus on another workspace or monitor doesn't count: the column is
+    # still centered there.
+    home.packages = [ niriCenterExpand ];
+
+    systemd.user.services.niri-center-expand = {
+      Unit = {
+        Description = "Put back the width of a column widened by Meta+C in Niri";
+        After = [ "niri.service" ];
+        PartOf = [ "niri.service" ];
+      };
+      Service = {
+        ExecStart = "${lib.getExe niriCenterExpand} watch";
         Restart = "on-failure";
       };
       Install.WantedBy = [ "niri.service" ];

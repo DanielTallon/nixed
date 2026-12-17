@@ -33,14 +33,17 @@
     programs.nixcord = {
       enable = true;
       vesktop.enable = true;
-      discord = {
+      # nixcord (2026-12-17) moved Electron Discord under discord.electron
+      # (package, krisp) and replaced equicord.enable with clientMod.
+      discord.electron = {
+        enable = true;
 #         IN CASE IT BREAKS AGAIN:
 #         package = oldPkgs.callPackage "${inputs.nixcord}/pkgs/discord" { };
         # nixcord's openasar.patch and nixpkgs (NixOS/nixpkgs#587646) make the same
         # cmdSwitches.js edits (OpenH264 2.7.0, no EnableDrDc), so nixpkgs' --replace-fail
         # finds nothing left to replace and the build fails. Let it skip what the patch
         # already did. Remove once nixcord drops those hunks from its openasar.patch.
-        package = (options.programs.nixcord.discord.package.default.override {
+        package = (options.programs.nixcord.discord.electron.package.default.override {
           openasar = pkgs.openasar.overrideAttrs (old: {
             postPatch = builtins.replaceStrings [ "--replace-fail" ] [ "--replace-quiet" ] old.postPatch;
           });
@@ -54,7 +57,7 @@
             done
           '';
         });
-        equicord.enable = true;          # Vencord fork; needed for Equicord-only plugins like questify
+        clientMod = "equicord";          # Vencord fork; needed for Equicord-only plugins like questify
         krisp.enable = true;
       };
 
@@ -145,7 +148,10 @@
           streamerModeOnStream.enable = true;
 
           questify = {
-            enable = true;
+            # Off: Questify pulls in Equicord's AudioPlayerAPI, which replaces Discord's
+            # sound player and silenced join/leave sounds (Equicord 2026-12-14, Discord
+            # 1.0.175). Re-enable once AudioPlayerAPI is fixed; test with "Preview Sound".
+            enable = false;
             disableQuestsEverything = true;  # remove all Quest UI (tab, banners, promos, badges)
           };
         };
