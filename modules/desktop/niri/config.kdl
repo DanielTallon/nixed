@@ -192,8 +192,10 @@ binds {
     // in memory, so a restart or reboot always comes back with it off.
     Mod+N hotkey-overlay-title="Night light on/off" { spawn "noctalia" "msg" "nightlight-force-toggle"; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    // Volume up/down also unmutes the speakers first, so the OSD shows the
+    // new level unmuted (Noctalia has no setting for this).
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; noctalia msg volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; noctalia msg volume-down"; }
     XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
     XF86AudioMicMute allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
 

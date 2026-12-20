@@ -200,20 +200,11 @@ in
         programs.gamemode.settings.cpu.pin_cores = "0-15"; # 14700KF P-core threads
         custom.vm.gpuPassthrough.enable = true;
 
-        # Btrfs mount options the nixed installer uses (installer/disk-layout.nix),
-        # which this desktop predates. zstd compression cuts SSD writes and
-        # applies to files written from now on; noatime stops a metadata write
-        # on every file read. Merges with the options in hardware-configuration.nix.
-        fileSystems."/".options = [ "compress=zstd" "noatime" ];
-        fileSystems."/home".options = [ "compress=zstd" "noatime" ];
-        fileSystems."/nix".options = [ "compress=zstd" "noatime" ];
-
-        # Secondary NTFS drive (desktop only).
-        fileSystems."/smssd" = {
-          device = "/dev/disk/by-uuid/E64C9E294C9DF511";
-          fsType = "ntfs";
-          options = [ "defaults" "nofail" ];
-        };
+        # This machine's mounts (btrfs options, /home and /nix subvolumes,
+        # the NTFS drive) live in hosts/desktop/hardware-configuration.nix.
+        # nixed publishes that file as a blank placeholder, so a fresh
+        # install of this host only sees the disks it actually has. Setting
+        # them here gave a fresh install a /home with no fsType.
       }
     ];
   };

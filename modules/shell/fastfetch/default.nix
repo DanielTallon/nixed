@@ -5,10 +5,10 @@
 {
   flake.modules.homeManager.fastfetch = { pkgs, lib, ... }:
     let
-      logoImage = pkgs.fetchurl {
-        url = "https://camo.githubusercontent.com/4d0f616767bd4f25aa0da8f52498ffc690562c8166ea48811387c24a519802c0/68747470733a2f2f692e696d6775722e636f6d2f367146436c41312e706e67";
-        hash = "sha256-XgWT+5hZiRRLpc44fYLNPucdT/oA9abgyboDWoSuKB8=";
-      };
+      # Kept in the repo: it used to be fetched through a GitHub camo proxy
+      # link, which started answering 403 and broke fresh installs.
+      # Original: https://i.imgur.com/6qFClA1.png
+      logoImage = ./logo.png;
       # Glitch/cyberpunk NixOS snowflake, rendered at build time by
       # nix-packages' nixos-glitch-wallpaper (512 px, transparent).
       glitchLogo = pkgs.runCommand "nixos-glitch-logo.png" {
