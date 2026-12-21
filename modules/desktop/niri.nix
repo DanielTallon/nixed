@@ -1,7 +1,7 @@
 # /.dotfiles/modules/desktop/niri.nix
 # Niri (scrollable-tiling Wayland compositor) with the Noctalia shell, the
-# default session: autologin lands in Niri. Plasma is still installed; log
-# out and choose "Plasma" at the SDDM login screen to use it.
+# default session: SDDM signs in to Niri. Plasma is still installed; pick
+# "Plasma" at the SDDM login screen to use it.
 # Both hosts (modules/hosts.nix).
 #
 # KDE apps (Kate, Konsole, Dolphin, ...) run as-is and keep their settings;
@@ -56,7 +56,7 @@ in
     });
 
     # --- Niri is the default session ---
-    # SDDM's autologin and preselected session. Set back to "plasma" to make
+    # The session SDDM preselects. Set back to "plasma" to make
     # Plasma the default again.
     services.displayManager.defaultSession = "niri";
 
@@ -64,6 +64,27 @@ in
     # The niri module turns on GNOME Keyring, whose PAM hook would start it
     # in Plasma too, where it competes with KWallet for the secrets service.
     services.gnome.gnome-keyring.enable = false;
+
+    # Opens KWallet with the password typed at SDDM (see plasma.nix). This
+    # helper hands that password to the wallet; Plasma's session starts its
+    # own copy (plasma-kwallet-pam), Niri's doesn't, so without this the
+    # wallet still asks under Niri. It finds the password through
+    # PAM_KWALLET5_LOGIN, which niri-session imports into systemd with the
+    # rest of the login environment.
+    # A separate unit on purpose: defining plasma-kwallet-pam here would
+    # write an /etc unit that hides the package's whole one (no ExecStart).
+    systemd.user.services.niri-kwallet-pam = {
+      description = "Unlock KWallet from the SDDM password (Niri)";
+      wantedBy = [ "niri.service" ];
+      partOf = [ "niri.service" ];
+      after = [ "niri.service" ];
+      serviceConfig = {
+        ExecStart = "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init";
+        Type = "simple";
+        Slice = "background.slice";
+        Restart = "no";
+      };
+    };
 
     # --- Portals for the Niri session ---
     # GNOME's portal does screen sharing (KDE's only works inside Plasma);

@@ -2,10 +2,33 @@
 # KDE Plasma 6: the NixOS side (SDDM, Plasma, portals, which KDE apps ship)
 # and the plasma-manager side (effects, window rules, shortcuts, power).
 {
-  flake.modules.nixos.plasma = { pkgs, lib, username, ... }:
+  flake.modules.nixos.plasma = { pkgs, lib, ... }:
   {
     services.displayManager.sddm.enable = true;
     services.desktopManager.plasma6.enable = true;
+
+    # --- Num Lock on at the login screen ---
+    # autoNumlock is SDDM's own setting. The login screen runs in KWin,
+    # though, which takes Num Lock from the sddm user's kcminputrc
+    # ([Keyboard] NumLock: 0 on, 1 off, 2 leave as is). Only that key is
+    # written, so the file's other settings (e.g. from System Settings'
+    # "Apply Plasma Settings" to the login screen) stay.
+    services.displayManager.sddm.autoNumlock = true;
+    systemd.services.sddm-numlock = {
+      description = "Num Lock on at the SDDM login screen";
+      wantedBy = [ "display-manager.service" ];
+      before = [ "display-manager.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "sddm";
+      };
+      script = ''
+        mkdir -p /var/lib/sddm/.config
+        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
+          --file /var/lib/sddm/.config/kcminputrc \
+          --group Keyboard --key NumLock 0
+      '';
+    };
 
     # --- Display Server ---
     services.xserver = {
@@ -16,15 +39,14 @@
       };
     };
 
-    # --- Autologin ---
-    services.displayManager.autoLogin = {
-      enable = true;
-      user = username;
-    };
-
-    # --- KWallet / PAM ---
+    # --- KWallet / PAM: one sign-in opens the wallet too ---
+    # The password typed at SDDM also unlocks KWallet, so there's no second
+    # prompt. That needs a typed password, so there's no SDDM autologin: with
+    # autologin nothing unlocks the wallet, and it asks again. The wallet must
+    # be "kdewallet", Blowfish (not GPG), with the same password as the
+    # account; after `passwd`, change it in KWalletManager to match. Niri
+    # starts the unlock helper itself (modules/desktop/niri.nix).
     security.pam.services.sddm.kwallet.enable = true;
-    security.pam.services.${username}.kwallet.enable = true;
     security.pam.services.sddm.kwallet.package = pkgs.kdePackages.kwallet-pam;
 
     # --- Wayland Support ---

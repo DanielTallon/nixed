@@ -39,6 +39,18 @@
 # picks the change up at login (the module's startup script runs once).
 { inputs, ... }:
 {
+  # The login screen: the picker's themed lock screen in SDDM, following the
+  # desktop's lock theme and wallpaper (nix-packages' nixosModules
+  # wallpaperpicker-login; F10 there picks Niri or Plasma). The Home
+  # Manager half below keeps it in step.
+  flake.modules.nixos.wallpaperPicker = { username, ... }: {
+    imports = [ inputs.nix-packages.nixosModules.wallpaperpicker-login ];
+    programs.wallpaperpicker.loginScreen = {
+      enable = true;
+      user = username;
+    };
+  };
+
   flake.modules.homeManager.wallpaperPicker = { ... }:
   let
     useMatugen = true;
@@ -50,8 +62,14 @@
       enable = true;
       autostart = true;
       hotkey = "Meta+Space";  # Plasma; Niri's is in niri/config.kdl
+      themesHotkey = "Meta+Alt+T";  # the desktop theme chooser; Niri's is in niri/config.kdl
+      # Where wallpaper.nix seeds the PikaOS wallpapers. Only fills in an
+      # unchosen folder; one picked in the picker's settings stays.
+      wallpaperDir = "~/Pictures/Wallpaper";
       matugen.enable = useMatugen;
       plasmaColors = if useMatugen then "matugen" else "accent";
+      # Copies the wallpaper, colors and theme for the login screen.
+      loginScreen.enable = true;
     };
   };
 }
