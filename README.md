@@ -4,7 +4,7 @@
   <img src="assets/nixos-chase-glitch.gif" width="600" alt="The nixos-chase-glitch boot splash: the NixOS logo with a light chasing around the snowflake and a short red and cyan glitch burst"/>
 </p>
 
-My daily-driver NixOS dotfiles. One setup, two flavors: rolling release for my gaming rig, stable release for my older laptop. Nothing fancy.
+My daily-driver NixOS dotfiles. One setup, two flavors: rolling release for more powerful (gaming) computers, and a stable release for older computers. You choose which, during the install.
 
 A flake-based NixOS + Home Manager config in the dendritic pattern (flake-parts + import-tree: every `.nix` file under `modules/` is picked up automatically, and each feature keeps its NixOS and Home Manager halves in the same file). Shared as-is in case any of it is useful. It's not a general-purpose template, so expect to adapt things rather than a turnkey experience.
 
