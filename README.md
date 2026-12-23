@@ -71,6 +71,10 @@ nix run github:DanielTallon/nixed#update
 
 Then rebuild with `nh os switch`. The update pulls this repo into `~/.dotfiles` but keeps your machine's own files: your username and your `hosts/<host>/` files (hardware config, GPU, dual-boot, locale). The install tells git to leave those alone, so a pull never overwrites them. Noctalia rewrites its settings file while it runs, so the update pauses Noctalia for a moment and replaces any changes you made in its settings window with mine. If you installed before the username moved to `username.nix` (November 18, 2026), the first update moves it there for you.
 
+## Just the desktop, on another distro
+
+Niri + Noctalia as I have it, without NixOS (PikaOS, Debian and other systemd distros), is in my other repo: [nix-packages#niri-noctalia](https://github.com/DanielTallon/nix-packages#niri-noctalia).
+
 ## Before you use this
 
 If you're not using the install commands above, this won't build or apply as-is on your machine. You'll need to (the install commands do 1 and 2 for you):
