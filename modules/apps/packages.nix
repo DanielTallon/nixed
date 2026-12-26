@@ -91,7 +91,9 @@
 
       # --- System & Monitoring ---
       (pkgs.btop.override { cudaSupport = config.hasNvidia; }) #BTop (GPU stats on NVIDIA hosts)
-      mission-center
+      # Fails to build on unstable; NixOS/nixpkgs#607267 (merged) fixes it.
+      # TODO: back to plain mission-center once that reaches nixos-unstable.
+      pkgs-stable.mission-center
 
       # --- Notes & Recording ---
       obsidian

@@ -46,7 +46,8 @@
     # --- Amethyst Mod Manager (native Linux mod manager, replacing Vortex) ---
     amethyst-mod-manager = {
       url = "github:ChrisDKN/Amethyst-Mod-Manager";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # No nixpkgs follows: it needs Python 3.13, and with our nixpkgs that
+      # means compiling qtwebengine. Its own pinned nixpkgs is cached.
     };
 
     #--- Proton-CachyOS ---
@@ -67,6 +68,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    # --- iets (faster Nix evaluation, desktop only) ---
+    # No nixpkgs follows: that would change the build and miss numtide's cache.
+    iets.url = "github:numtide/iets";
 
     # --- Stable (pinned packages, e.g. kenku-fm) ---
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";

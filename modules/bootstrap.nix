@@ -4,7 +4,7 @@
 #
 #   nix run --extra-experimental-features 'nix-command flakes' github:DanielTallon/nixed -- <host>
 #
-# <host> is "nixos" (unstable) or "nixos-stable" (26.05); defaults to
+# <host> is "nixos" (unstable) or "nixos-stable" (the current stable release); defaults to
 # /etc/nixed-host if a nixed system already wrote one, else "nixos". Both
 # hosts' hostname is "nixos", so pass nixos-stable explicitly on a fresh
 # Calamares install. Either host works with or without an
@@ -158,7 +158,8 @@
           # same; INSTALL.md shows how to undo it to commit them to a fork.
           (cd "$dest" && git update-index --skip-worktree username.nix \
             "hosts/$hwdir/hardware-configuration.nix" "hosts/$hwdir/gpu.nix" \
-            "hosts/$hwdir/dualboot.nix" "hosts/$hwdir/locale.nix")
+            "hosts/$hwdir/dualboot.nix" "hosts/$hwdir/locale.nix" \
+            modules/desktop/niri/outputs.kdl)
 
                     # Fresh installs don't have flakes or the extra binary caches enabled
           # yet; pass both for this first build (root is a trusted user).
@@ -221,7 +222,8 @@
           esac
           # Same list the bootstrap app marks on install.
           machine_files=(username.nix "hosts/$hwdir/hardware-configuration.nix"
-            "hosts/$hwdir/gpu.nix" "hosts/$hwdir/dualboot.nix" "hosts/$hwdir/locale.nix")
+            "hosts/$hwdir/gpu.nix" "hosts/$hwdir/dualboot.nix" "hosts/$hwdir/locale.nix"
+            modules/desktop/niri/outputs.kdl)
           protect() {
             for f in "''${machine_files[@]}"; do
               if [ -e "$f" ]; then git update-index --skip-worktree "$f"; fi

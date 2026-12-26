@@ -12,7 +12,7 @@ What's in it:
 
 - **Two hosts, one config.** Both share the same system modules and Home Manager profile:
   - `nixos`: nixos-unstable. My two-monitor desktop: RTX 4070 Super on NVIDIA's newest driver, XanMod kernel.
-  - `nixos-stable`: nixos-26.05, NVIDIA's production driver if there's a card. Any single package can still come from unstable via `pkgs-unstable`.
+  - `nixos-stable`: the current stable NixOS release, NVIDIA's production driver if there's a card. Any single package can still come from unstable via `pkgs-unstable`.
 - **Hardware detection at install.** The install command checks your PCI devices and writes `hosts/<host>/gpu.nix`, so either host works with or without an NVIDIA card (without one it sets up Intel graphics). It also looks for Windows' boot manager on any EFI partition and adds it to the Limine menu via `hosts/<host>/dualboot.nix`.
 - **Limine with switchable kernels.** Set `kernelProvider` in `modules/system/kernel.nix`: `xanmod` (default), `zen`, `chaotic` (CachyOS), `latest` or `lts`. Unless the default is already LTS, Limine also gets an LTS entry as a fallback, since the others all track the same upstream release and tend to break together. Run `kernel version` to see what each is currently at.
 - **Generation cleanup.** Limine shows the newest 7 generations; `nh` keeps 35 and cleans daily. Boot Gardener, a TUI I wrote, helps manage generations, pin old ones to the boot menu and free up space on `/boot`. With everything as is, I'd make `/boot` 2–3 GB.
@@ -185,7 +185,7 @@ nixed/
 │   ├── installer.nix           # the two-stage install from the minimal ISO
 │   ├── system/                 # boot, kernel, networking, audio, hardware…
 │   ├── desktop/                # Niri, Noctalia, Plasma, terminals, wallpapers…
-│   │   ├── niri/               # config.kdl, linked into place
+│   │   ├── niri/               # config.kdl, plus outputs.kdl for this machine's monitors
 │   │   └── noctalia/           # settings.toml, linked into place
 │   ├── shell/                  # fish, aliases, fastfetch, superfile
 │   ├── apps/                   # browsers, media, Discord, Spotify…
@@ -202,7 +202,7 @@ More detail:
 - `modules/` — one file per feature, grouped into `system/`, `desktop/`, `shell/`, `dev/`, `apps/` and `gaming/`. A feature file defines `flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`, or both, so a feature's system and user config live together (Kate and the nixd it uses, Fish and the login shell, Steam and its per-game Proton DPI)
 - `modules/hosts.nix` — the two hosts and the single `features` list both of them get, plus a `<host>-firstboot` variant of each that the installer builds first
 - `modules/checks.nix` — both hosts as flake checks, for `nix-fast-build`
-- `modules/desktop/niri/` and `modules/desktop/noctalia/` — Niri's `config.kdl` and Noctalia's `settings.toml`, linked into place rather than copied, so changes made in nirimod or Noctalia's settings window land straight in the repo
+- `modules/desktop/niri/` and `modules/desktop/noctalia/` — Niri's `config.kdl` and Noctalia's `settings.toml`, linked into place rather than copied, so changes made in nirimod or Noctalia's settings window land straight in the repo. Monitors are in `niri/outputs.kdl`, which belongs to each machine: updates never overwrite it
 - `installer/` — the minimal-ISO installer (disk layout, base system, first-boot stage)
 - `scripts/` — misc helper scripts (including `iphone-music-sync.sh`)
 - `limine-pins.json` — old generations Boot Gardener has pinned to the boot menu

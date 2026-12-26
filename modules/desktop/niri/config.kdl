@@ -29,24 +29,9 @@ cursor {
     hide-when-typing
 }
 
-// Same layout as Plasma: the 1080p screen on the left, the ultrawide
-// on the right, bottom edges lined up. The ultrawide is the primary
-// screen: niri focuses it at startup, so the first windows open there.
-output "DP-3" {
-    mode "1920x1080@60.000"
-    scale 1
-    position x=0 y=0
-}
-output "DP-1" {
-    mode "3440x1440@143.923"
-    scale 1.35
-    position x=1920 y=13
-    focus-at-startup
-    // VRR (FreeSync/G-Sync) only while a window with the
-    // variable-refresh-rate rule (games, see below) is on screen. Always-on
-    // VRR can flicker the desktop at low frame rates.
-    variable-refresh-rate on-demand=true
-}
+// Monitors live in outputs.kdl, next to this file. Each machine keeps its own
+// copy, so updates from the repo never change it. NiriMod saves there too.
+include "~/.dotfiles/modules/desktop/niri/outputs.kdl" optional=true
 
 layout {
     gaps 12
@@ -137,7 +122,7 @@ window-rule {
     open-focused false
     geometry-corner-radius 0
 }
-// Games turn on VRR for the ultrawide (output "DP-1", on-demand). Proton/Steam
+// Games turn on VRR, on monitors set to on-demand in outputs.kdl. Proton/Steam
 // games are steam_app_<id>; add native games' app-ids here as needed.
 window-rule {
     match app-id="^steam_app_"

@@ -1,0 +1,16 @@
+// ~/.dotfiles/modules/desktop/niri/outputs.kdl
+// This machine's monitors, included by config.kdl. Updates never change it.
+// Set them here or in NiriMod. Without an entry, a monitor uses its preferred
+// mode, which is often 60 Hz even on a faster screen.
+//
+// `niri msg outputs` lists the names and modes. Example:
+//
+// output "DP-1" {
+//     mode "2560x1440@144.000" // copy the exact mode from the list
+//     scale 1
+//     variable-refresh-rate on-demand=true // G-Sync/FreeSync, only in games
+// }
+
+// Matches no monitor. Keep it: it makes NiriMod save new monitors in this file.
+output "placeholder" {
+}

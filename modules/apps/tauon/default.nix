@@ -37,6 +37,19 @@
             prev.tauon;
       })
 
+      # FIX: nixpkgs now checks that a Python package's pname matches the name
+      # in its own metadata. Tauon's is "tauon-music-box", so the build fails.
+      # Upstream fix: NixOS/nixpkgs#607298. Only touches 14.0.0, so it turns
+      # itself off with the next Tauon version.
+      # TODO: delete this overlay after nixpkgs#607298 lands.
+      (_final: prev: {
+        tauon =
+          if prev.tauon.pname == "tauon" && prev.tauon.version == "14.0.0" then
+            prev.tauon.overridePythonAttrs { pname = "tauon-music-box"; }
+          else
+            prev.tauon;
+      })
+
       # FIX: the tag editor only blocks plain left clicks from reaching the UI
       # underneath it. Double clicks, right/middle clicks, press/release (drag)
       # and hover went through to the playlist behind it, so a quick double

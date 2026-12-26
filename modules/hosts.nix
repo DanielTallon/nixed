@@ -5,7 +5,7 @@
 # profile (`homeManager.desktop`). What differs:
 #   - nixos:        nixos-unstable base, NVIDIA (newest driver), plus this
 #                   desktop's own hardware bits (NTFS drive, CPU governor).
-#   - nixos-stable: nixos-26.05 base with `pkgs-unstable` as a per-package
+#   - nixos-stable: current stable release as the base, with `pkgs-unstable` as a per-package
 #                   opt-in, NVIDIA production driver if present.
 # Whether a machine has an NVIDIA card lives in hosts/<host>/gpu.nix, and its
 # Windows boot entry (if any) in hosts/<host>/dualboot.nix. The bootstrap app
@@ -194,11 +194,26 @@ in
       ../hosts/desktop/locale.nix # timezone/language/keyboard, from the nixed installer
       config.flake.modules.nixos.niri # Niri + Noctalia, the default session; Plasma stays a choice at login (modules/desktop/niri.nix)
       config.flake.modules.nixos.cyber-sounds # Cyberpunk key clicks and window sounds in Niri (modules/desktop/cyber-sounds.nix)
+      inputs.iets.nixosModules.default # iets, a faster Nix evaluator; its cache is set below
+      { iets.classic.enable = true; } # Puts iets in front of `nix`; IETS_NIX_FALLBACK=always forces the real Nix
 
       {
         system.stateVersion = "25.11";
         programs.gamemode.settings.cpu.pin_cores = "0-15"; # 14700KF P-core threads
         custom.vm.gpuPassthrough.enable = true;
+
+        # numtide's binary cache, for prebuilt iets (faster Nix evaluation).
+        # It ranks itself above cache.nixos.org (30 vs 40, lower wins), so
+        # priority=50 keeps it as a fallback for what the others don't have.
+        nix.settings = {
+          substituters = [ "https://cache.numtide.com?priority=50" ];
+          trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+          # Nix's defaults run 28 builds at once, each using every thread. A
+          # big update then ran out of RAM (31 GB) and apps got killed. 2 x 8
+          # kept 9 GB free during the same update.
+          max-jobs = 2; # builds at once
+          cores = 8; # threads per build
+        };
 
         # This machine's mounts (btrfs options, /home and /nix subvolumes,
         # the NTFS drive) live in hosts/desktop/hardware-configuration.nix.
@@ -220,8 +235,8 @@ in
       config.flake.modules.nixos.niri # Niri + Noctalia, the default session; Plasma stays a choice at login (modules/desktop/niri.nix)
 
       ({ config, lib, ... }: {
-        # Assumed fresh install on the 26.05 stable channel — change if this
-        # doesn't match what the machine was actually first installed with.
+        # Not the release this host runs (that's nixpkgs-stable in flake.nix).
+        # It only keeps old data formats working, so leave it on upgrades.
         system.stateVersion = "26.05";
 
         # Stable machines get NVIDIA's conservative production driver branch

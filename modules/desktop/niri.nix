@@ -213,6 +213,7 @@ in
     # the Nix store), so changes saved in NiriMod land in ~/.dotfiles right
     # away, ready to commit. NiriMod saves through the link (it writes to
     # the file the link points at), and niri reloads it live on save.
+    # It includes niri/outputs.kdl, this machine's monitors, by its full path.
     xdg.configFile."niri/config.kdl".source =
       config.lib.file.mkOutOfStoreSymlink
         "${config.home.homeDirectory}/.dotfiles/modules/desktop/niri/config.kdl";

@@ -31,7 +31,8 @@ tone() { # frequency seconds outfile
 two_notes() { # first second outfile
   tone "$1" 0.045 "$tmp/1.wav"
   tone "$2" 0.06 "$tmp/2.wav"
-  sox "$tmp/1.wav" "$tmp/2.wav" "$3"
+  # -t wav: sox_ng 14.8.1 takes a WAV with byte 256 = 0x84 for an ACT file.
+  sox -t wav "$tmp/1.wav" -t wav "$tmp/2.wav" "$3"
 }
 
 for i in "${!notes[@]}"; do
