@@ -135,6 +135,10 @@ in
       inherit pkgs;
       niri = "${pkgs.niri}/bin/niri";
     };
+    # Fastest refresh rate and VRR for monitors, see below.
+    autoRefresh = pkgs.writers.writePython3Bin "niri-auto-refresh" {
+      flakeIgnore = [ "E501" ];
+    } (builtins.readFile ./niri/auto-refresh.py);
   in
   {
     # --- A window alone on its workspace goes wide ---
@@ -168,7 +172,7 @@ in
     # column on that workspace, the window goes back to the width it had.
     # Focus on another workspace or monitor doesn't count: the column is
     # still centered there.
-    home.packages = [ widthTools.centerExpand ];
+    home.packages = [ widthTools.centerExpand autoRefresh ];
 
     systemd.user.services.niri-center-expand = {
       Unit = {
@@ -178,6 +182,26 @@ in
       };
       Service = {
         ExecStart = "${lib.getExe widthTools.centerExpand} watch";
+        Restart = "on-failure";
+      };
+      Install.WantedBy = [ "niri.service" ];
+    };
+
+    # --- Monitors run at their fastest refresh rate, with VRR in games ---
+    # Niri picks a monitor's preferred mode, often 60 Hz even on a faster
+    # screen. This sets each external monitor to its fastest rate at that
+    # resolution, plus on-demand VRR where supported. What outputs.kdl sets
+    # wins. `niri-auto-refresh --dry-run` shows what it would do, and
+    # `journalctl --user -u niri-auto-refresh` what it did.
+    systemd.user.services.niri-auto-refresh = {
+      Unit = {
+        Description = "Set monitors to their fastest refresh rate in Niri";
+        After = [ "niri.service" ];
+        PartOf = [ "niri.service" ];
+      };
+      Service = {
+        Environment = [ "NIRI=${pkgs.niri}/bin/niri" ];
+        ExecStart = lib.getExe autoRefresh;
         Restart = "on-failure";
       };
       Install.WantedBy = [ "niri.service" ];

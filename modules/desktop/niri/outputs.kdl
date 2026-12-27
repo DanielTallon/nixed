@@ -1,14 +1,19 @@
 // ~/.dotfiles/modules/desktop/niri/outputs.kdl
 // This machine's monitors, included by config.kdl. Updates never change it.
-// Set them here or in NiriMod. Without an entry, a monitor uses its preferred
-// mode, which is often 60 Hz even on a faster screen.
+// Set them here or in NiriMod.
+//
+// Refresh rate and VRR (G-Sync/FreeSync, only in games) are automatic for
+// external monitors: niri-auto-refresh picks the fastest rate at the preferred
+// resolution. A mode or VRR line here wins over it. To keep VRR off, add
+// /-variable-refresh-rate to the monitor (turning it off in NiriMod only
+// removes the line, so it would come back on).
 //
 // `niri msg outputs` lists the names and modes. Example:
 //
 // output "DP-1" {
-//     mode "2560x1440@144.000" // copy the exact mode from the list
+//     mode "2560x1440@144.000" // optional; copy the exact mode from the list
 //     scale 1
-//     variable-refresh-rate on-demand=true // G-Sync/FreeSync, only in games
+//     position x=0 y=0
 // }
 
 // Matches no monitor. Keep it: it makes NiriMod save new monitors in this file.

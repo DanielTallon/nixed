@@ -185,7 +185,7 @@ nixed/
 │   ├── installer.nix           # the two-stage install from the minimal ISO
 │   ├── system/                 # boot, kernel, networking, audio, hardware…
 │   ├── desktop/                # Niri, Noctalia, Plasma, terminals, wallpapers…
-│   │   ├── niri/               # config.kdl, plus outputs.kdl for this machine's monitors
+│   │   ├── niri/               # config.kdl, outputs.kdl (this machine's monitors), auto-refresh.py
 │   │   └── noctalia/           # settings.toml, linked into place
 │   ├── shell/                  # fish, aliases, fastfetch, superfile
 │   ├── apps/                   # browsers, media, Discord, Spotify…
@@ -202,7 +202,7 @@ More detail:
 - `modules/` — one file per feature, grouped into `system/`, `desktop/`, `shell/`, `dev/`, `apps/` and `gaming/`. A feature file defines `flake.modules.nixos.<name>`, `flake.modules.homeManager.<name>`, or both, so a feature's system and user config live together (Kate and the nixd it uses, Fish and the login shell, Steam and its per-game Proton DPI)
 - `modules/hosts.nix` — the two hosts and the single `features` list both of them get, plus a `<host>-firstboot` variant of each that the installer builds first
 - `modules/checks.nix` — both hosts as flake checks, for `nix-fast-build`
-- `modules/desktop/niri/` and `modules/desktop/noctalia/` — Niri's `config.kdl` and Noctalia's `settings.toml`, linked into place rather than copied, so changes made in nirimod or Noctalia's settings window land straight in the repo. Monitors are in `niri/outputs.kdl`, which belongs to each machine: updates never overwrite it
+- `modules/desktop/niri/` and `modules/desktop/noctalia/` — Niri's `config.kdl` and Noctalia's `settings.toml`, linked into place rather than copied, so changes made in nirimod or Noctalia's settings window land straight in the repo. Monitors are in `niri/outputs.kdl`, which belongs to each machine: updates never overwrite it. `niri/auto-refresh.py` gives external monitors their fastest refresh rate and VRR in games, unless `outputs.kdl` says otherwise
 - `installer/` — the minimal-ISO installer (disk layout, base system, first-boot stage)
 - `scripts/` — misc helper scripts (including `iphone-music-sync.sh`)
 - `limine-pins.json` — old generations Boot Gardener has pinned to the boot menu

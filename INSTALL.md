@@ -133,11 +133,12 @@ everything during the install instead, run the bootstrap with `NIXED_FULL=1`.
 
 ## Afterwards
 
-- Set up your monitors in `modules/desktop/niri/outputs.kdl`, or in
-  NiriMod, which saves there. Until you do, Niri uses each monitor's
-  preferred mode, which is often 60 Hz even on a faster screen. `niri msg
-  outputs` lists the names and modes; the file has an example with VRR
-  (G-Sync/FreeSync) for games. Updates never overwrite this file.
+- External monitors get their fastest refresh rate, and VRR
+  (G-Sync/FreeSync) in games, by themselves. Set scale and position in
+  NiriMod or `modules/desktop/niri/outputs.kdl` (NiriMod saves there). A
+  mode you set there wins, and updates never overwrite the file.
+  `niri-auto-refresh --dry-run` shows what was detected. Built-in laptop
+  screens keep their default rate to save battery.
 - Set your git identity and SSH signing key in `modules/dev/git.nix`.
   The public copy has placeholders there, and `commit.gpgsign = true`
   will block commits until it's filled in.
