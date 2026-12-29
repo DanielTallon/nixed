@@ -24,7 +24,10 @@ in
     # Patched: fullscreen windows stay see-through, and close animations stay
     # put on screen. The patches, and when to drop them, are in nix-packages'
     # niri-noctalia/niri.nix, shared with the version for other distros.
-    programs.niri.package = inputs.nix-packages.lib.niriNoctalia.niri { inherit pkgs; };
+    # Its test suite is skipped: it compiles niri a second time.
+    programs.niri.package = (inputs.nix-packages.lib.niriNoctalia.niri { inherit pkgs; }).overrideAttrs {
+      doCheck = false;
+    };
 
     # --- Niri is the default session ---
     # The session SDDM preselects. Set back to "plasma" to make
