@@ -160,6 +160,9 @@ binds {
     Ctrl+Alt+Delete hotkey-overlay-title="Task manager (btop)" { spawn "ghostty" "-e" "btop"; }
     Mod+E hotkey-overlay-title="Dolphin" { spawn "dolphin"; }
     Mod+B hotkey-overlay-title="Brave Origin" { spawn "brave-origin"; }
+    // The app launcher (wheel, trie or card catalogue; Ctrl+Tab switches).
+    // Noctalia's own launcher stays on Mod+W.
+    Mod+A hotkey-overlay-title="App launcher" { spawn "wallpaperpicker" "launcher"; }
     Mod+Space hotkey-overlay-title="Wallpaper picker" { spawn "wallpaperpicker" "toggle"; }
     // Desktop themes over the wallpaper (the picker's desktopTheme option).
     // A notice names each one; a rebuild with a new desktopTheme.theme wins.
